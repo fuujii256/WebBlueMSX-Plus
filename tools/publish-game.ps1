@@ -26,6 +26,15 @@ function Request($path, $method='Get', $data=$null) {
 function Find-Resource($path) {
     try { Request $path } catch { if ($_.Exception.Response.StatusCode.value__ -ne 404) { throw } }
 }
+function Get-GitCredential {
+    # Feed git from a file: a PowerShell pipe can prepend a UTF-8 BOM (UTF-8
+    # console or profile $OutputEncoding), which git credential rejects.
+    $request = [IO.Path]::GetTempFileName()
+    try {
+        [IO.File]::WriteAllText($request, "protocol=https`nhost=github.com`n`n", [Text.Encoding]::ASCII)
+        cmd.exe /d /c "git.exe credential fill < `"$request`""
+    } finally { Remove-Item -LiteralPath $request -Force }
+}
 function Sign-In {
     if ($env:WEBBLUEMSX_CLIENT_ID) {
         $app = $env:WEBBLUEMSX_CLIENT_ID
@@ -44,7 +53,7 @@ function Sign-In {
         throw 'GitHub sign-in expired.'
     }
     if (Get-Command git.exe -ErrorAction SilentlyContinue) {
-        $lines = "protocol=https`nhost=github.com`n" | git.exe credential fill
+        $lines = Get-GitCredential
         $saved = ($lines | Where-Object { $_ -like 'password=*' }) -replace '^password='
         if ($saved) { return $saved }
     }

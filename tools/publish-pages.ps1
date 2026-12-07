@@ -22,11 +22,20 @@ if ($Rom) {
         throw 'Select a non-empty .rom, .mx1 or .mx2 file.'
     }
 }
+function Get-GitCredential {
+    # Feed git from a file: a PowerShell pipe can prepend a UTF-8 BOM (UTF-8
+    # console or profile $OutputEncoding), which git credential rejects.
+    $request = [IO.Path]::GetTempFileName()
+    try {
+        [IO.File]::WriteAllText($request, "protocol=https`nhost=github.com`n`n", [Text.Encoding]::ASCII)
+        cmd.exe /d /c "git.exe credential fill < `"$request`""
+    } finally { Remove-Item -LiteralPath $request -Force }
+}
 function Git {
     & git.exe @args
     if ($LASTEXITCODE -ne 0) { throw "Git command failed ($LASTEXITCODE)." }
 }
-$credential = "protocol=https`nhost=github.com`n" | git.exe credential fill
+$credential = Get-GitCredential
 $token = ($credential | Where-Object { $_ -like 'password=*' }) -replace '^password='
 if (!$token) { throw 'Sign in to github.com with Git Credential Manager.' }
 $headers = @{ Authorization = "Bearer $token"; Accept = 'application/vnd.github+json' }
@@ -53,13 +62,13 @@ if (!$Rom -and !$PlayerOnly) {
     Write-Output $repo.html_url
     return
 }
-function Python {
-    & python -B @args
+function Invoke-Python {
+    & python.exe -B @args
     if ($LASTEXITCODE -ne 0) { throw "Python command failed ($LASTEXITCODE)." }
 }
 # The player is GPL software: publish its source first, from the same
 # committed state, to the public source repository.
-Python (Join-Path $PSScriptRoot 'public_source.py') publish
+Invoke-Python (Join-Path $PSScriptRoot 'public_source.py') publish
 $work = Join-Path ([IO.Path]::GetTempPath()) ('webbluemsx-' + [guid]::NewGuid())
 try {
     Git clone --depth 1 --branch $branch $repo.clone_url $work
@@ -71,7 +80,7 @@ try {
     $utf8 = New-Object System.Text.UTF8Encoding($false)
     # Complete corresponding source next to the binaries: the public source
     # plus blueMSX+ at its pinned commit, without private Git history or ROMs.
-    Python (Join-Path $PSScriptRoot 'public_source.py') zip "$work/player-source.zip"
+    Invoke-Python (Join-Path $PSScriptRoot 'public_source.py') zip "$work/player-source.zip"
     $core = (Git -C $root rev-parse 'HEAD:external/blueMSX-plus').Trim()
     $readme = @(
         '# webBlueMSX+ games',
