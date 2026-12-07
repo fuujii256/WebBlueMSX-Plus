@@ -154,7 +154,7 @@ $who = [Net.WebUtility]::HtmlEncode($Author)
 $termsHtml = "<span id=`"gameTerms`">このゲーム &copy; $year $who ／ プレイと実況は自由、ROM ファイルの再配布は禁止です。<span lang=`"en`">Play and streaming are free; redistributing the ROM is prohibited.</span> <a href=`"$termsUrl`" target=`"_blank`" rel=`"noopener`">利用条件</a></span>"
 
 $template = '/repos/fuujii256/webBlueMSX-games'
-$version = '77c252968025da9b48e6f4318484002299440ec3'
+$version = '3062e85949be9bbd868a8d4489323c0b56161e79'
 $templateTree = (Request "$template/git/trees/${version}?recursive=1").tree
 $files = @{}
 foreach ($name in 'index.html','bluemsx.js','bluemsx.wasm','bluemsx.data','player-source.zip',
