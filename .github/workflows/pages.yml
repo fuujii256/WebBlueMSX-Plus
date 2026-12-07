@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 fuujii256 - webBlueMSX+ https://github.com/fuujii256/WebBlueMSX-Plus
+name: Publish games to Pages
+# Runs when a ROM is added or updated under games/ (or by hand), so source
+# snapshots pushed to the public repository do not trigger a deployment.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'games/**'
+      - '!games/.gitkeep'
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Install Emscripten and build
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install 7.0.3
+          "$RUNNER_TEMP/emsdk/emsdk" activate 7.0.3
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          make -j2 all
+          make -j2 v9968-test
+          python3 tools/package_games.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy
+      - name: Show share links
+        env:
+          PAGE_URL: ${{ steps.deploy.outputs.page_url }}
+        run: echo "[公開ゲームと共有リンク](${PAGE_URL%/}/games/)" >> "$GITHUB_STEP_SUMMARY"

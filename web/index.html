@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later
+     Copyright (C) 2026 fuujii256 - webBlueMSX+ https://github.com/fuujii256/WebBlueMSX-Plus -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>webBlueMSX+ Ver0.1β — V9968対応MSXエミュレータ</title>
+<meta name="description" content="V9968対応のMSXエミュレータ blueMSX+ をブラウザで動かす非公式のWeb版。An unofficial web build of the V9968-capable MSX emulator blueMSX+.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    background: #111;
+    color: #ddd;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP",
+                 "Yu Gothic UI", Meiryo, sans-serif;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    flex-wrap: wrap;
+    padding: .5rem .75rem;
+    background: #1a1a1a;
+    border-bottom: 1px solid #2c2c2c;
+  }
+  header .title { font-weight: 700; font-size: 1rem; white-space: nowrap; }
+  header .title small { font-weight: 400; color: #999; margin-left: .5rem; font-size: .75rem; }
+  header .title .version { font-weight: 400; color: #bbb; margin-left: .4rem; font-size: .8rem; }
+  header .spacer, footer .spacer { flex: 1; }
+  #status {
+    color: #aaa;
+    font-size: .8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 40vw;
+  }
+  button {
+    background: #262626;
+    color: #eee;
+    border: 1px solid #3a3a3a;
+    border-radius: 6px;
+    padding: .4rem .8rem;
+    font-size: .85rem;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  button:hover { background: #303030; }
+  button small { color: #999; margin-left: .35rem; font-size: .7rem; }
+
+  #errorBar {
+    display: none;
+    background: #4d1f1f;
+    color: #ffd7d7;
+    padding: .5rem .75rem;
+    font-size: .85rem;
+    border-bottom: 1px solid #6e2b2b;
+    cursor: pointer;
+    word-break: break-all;
+  }
+  #errorBar.visible { display: block; }
+
+  /* Canvas container; also the fullscreen target. */
+  #stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    background: #000;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  #stage:fullscreen { background: #000; }
+  canvas#canvas {
+    display: block;
+    background: #000;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+  }
+  canvas#canvas:focus { outline: 1px solid #333; outline-offset: 2px; }
+
+  #overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(0, 0, 0, .78);
+    text-align: center;
+    cursor: pointer;
+    transition: opacity .25s;
+  }
+  #overlay.hidden { opacity: 0; pointer-events: none; }
+  .card { max-width: 34rem; }
+  .card h1 { margin: 0 0 .25rem; font-size: 2rem; letter-spacing: .02em; }
+  .card .sub { margin: .25rem 0; color: #ccc; }
+  .card .sub-en { margin: 0 0 1.25rem; color: #888; font-size: .8rem; }
+  #startButton {
+    font-size: 1.05rem;
+    padding: .7rem 1.6rem;
+    border-radius: 8px;
+    background: #1f4d2e;
+    border-color: #2e7d46;
+  }
+  #startButton:hover { background: #256038; }
+  #startButton small { display: block; margin: .15rem 0 0; color: #bcd8c4; font-size: .75rem; }
+  .hint { color: #999; font-size: .8rem; margin-top: 1rem; line-height: 1.6; }
+  #romParamHint { color: #bcd8c4; word-break: break-all; }
+
+  #loading { display: none; }
+  .spinner {
+    width: 42px;
+    height: 42px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    border: 4px solid #333;
+    border-top-color: #7fc98f;
+    animation: spin .9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loadingText { color: #bbb; font-size: .9rem; min-height: 1.4em; word-break: break-all; }
+  #overlayError {
+    display: none;
+    color: #ff9c9c;
+    margin-top: 1rem;
+    font-size: .9rem;
+    line-height: 1.6;
+    word-break: break-all;
+  }
+
+  #dropHint {
+    position: absolute;
+    inset: 12px;
+    z-index: 6;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed #7fc98f;
+    border-radius: 12px;
+    background: rgba(20, 60, 35, .35);
+    color: #dff3e4;
+    font-size: 1.2rem;
+    text-align: center;
+    padding: 1rem;
+    pointer-events: none;
+  }
+  #dropHint.visible { display: flex; }
+  #dropHint small { color: #a9cbb2; font-size: .8rem; }
+
+  #toast {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    z-index: 7;
+    max-width: min(80%, 32rem);
+    background: rgba(20, 20, 20, .88);
+    border: 1px solid #3a3a3a;
+    color: #eee;
+    border-radius: 6px;
+    padding: .45rem .7rem;
+    font-size: .8rem;
+    opacity: 0;
+    transition: opacity .3s;
+    pointer-events: none;
+    word-break: break-all;
+  }
+  #toast.visible { opacity: 1; }
+
+  footer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    padding: .45rem .75rem;
+    background: #1a1a1a;
+    border-top: 1px solid #2c2c2c;
+    color: #888;
+    font-size: .75rem;
+  }
+  footer a { color: #9db8d2; }
+  /* Filled in by tools/publish-game.ps1 on a game's own site. */
+  #gameTerms { flex-basis: 100%; color: #ccc; }
+
+  @media (max-width: 640px) {
+    header .title small { display: none; }
+    #status { max-width: 100%; flex-basis: 100%; order: 3; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title">webBlueMSX+<span class="version">Ver0.1β</span><small>V9968対応MSXエミュレータ</small></div>
+  <div class="spacer"></div>
+  <div id="status">メディア未挿入 / No media</div>
+  <button id="openButton" type="button">ファイルを開く<small lang="en">Open file</small></button>
+  <button id="fullscreenButton" type="button">フルスクリーン<small lang="en">Fullscreen</small></button>
+  <input id="fileInput" type="file" accept=".rom,.mx1,.mx2,.zip,.dsk,.di1,.di2,.cas" hidden>
+</header>
+
+<div id="errorBar" role="alert" title="クリックで閉じる"></div>
+
+<main id="stage">
+  <!-- Backing store size is owned by SDL inside the WASM module
+       (typically 272x240 up to 544x480); JS only sets the CSS size. -->
+  <canvas id="canvas" width="544" height="480" tabindex="0"
+          aria-label="MSX画面 / MSX display"></canvas>
+
+  <div id="overlay">
+    <div class="card">
+      <h1>webBlueMSX+ <small>Ver0.1β</small></h1>
+      <p class="sub">V9968対応のMSXエミュレータをブラウザで</p>
+      <p class="sub-en" lang="en">A V9968-capable MSX emulator running in your browser</p>
+
+      <div id="startPane">
+        <button id="startButton" type="button">クリックして開始<small lang="en">Click to start</small></button>
+        <p class="hint">
+          .rom / .mx1 / .mx2 / .zip / .dsk / .di1 / .di2 / .cas ファイルをこのページにドロップしても開始できます。<br>
+          起動後もドロップ／「ファイルを開く」でメディアを差し替えられます。<br>
+          既定構成は turbo R（C-BIOS）＋ V9968カートリッジ（スロット2）。<code>?v9968=0</code> でV9968なし起動。
+        </p>
+        <p class="hint" id="romParamHint" hidden></p>
+      </div>
+
+      <div id="loading">
+        <div class="spinner" aria-hidden="true"></div>
+        <div id="loadingText">読み込み中… / Loading…</div>
+      </div>
+
+      <div id="overlayError"></div>
+      <noscript><p class="hint">このページにはJavaScriptが必要です。/ JavaScript is required.</p></noscript>
+    </div>
+  </div>
+
+  <div id="dropHint"><div>ファイルをドロップして挿入<br><small lang="en">Drop to insert media</small></div></div>
+  <div id="toast" role="status"></div>
+</main>
+
+<footer>
+  <span id="gameTerms" hidden></span>
+  <span>webBlueMSX+ は blueMSX+ を改変した非公式版で、Hesoten 氏・blueMSX 開発チームとは関係ありません。GPL-2.0-or-later で配布しています。</span>
+  <a href="licenses/" target="_blank" rel="noopener">ライセンス</a>
+  <a href="https://github.com/fuujii256/WebBlueMSX-Plus" target="_blank" rel="noopener">ソースコード</a>
+  <a href="https://github.com/Hesoten/blueMSX-plus" target="_blank" rel="noopener">blueMSX+ (Hesoten)</a>
+  <span class="spacer"></span>
+  <span>ゲームパッドはボタンを押して接続。十字キー／左スティックで移動、A・B で操作。</span>
+  <span>MSX は MSX Licensing Corporation の商標です。</span>
+</footer>
+
+<script>
+'use strict';
+(function () {
+
+  /* ?v9968=0 boots without the default V9968 cartridge. The WASM
+     side checks a WEBMSX_NO_V9968 flag in location.search, so
+     translate the friendly parameter before the module loads. */
+  try {
+    var params = new URLSearchParams(location.search);
+    if (params.get('v9968') === '0' && !params.has('WEBMSX_NO_V9968')) {
+      params.set('WEBMSX_NO_V9968', '1');
+      history.replaceState(null, '', location.pathname + '?' + params +
+                           location.hash);
+    }
+  } catch (e) { /* URLSearchParams unavailable: default config */ }
+
+  var stage            = document.getElementById('stage');
+  var canvas           = document.getElementById('canvas');
+  var overlay          = document.getElementById('overlay');
+  var startPane        = document.getElementById('startPane');
+  var loadingPane      = document.getElementById('loading');
+  var loadingText      = document.getElementById('loadingText');
+  var overlayError     = document.getElementById('overlayError');
+  var romParamHint     = document.getElementById('romParamHint');
+  var statusEl         = document.getElementById('status');
+  var errorBar         = document.getElementById('errorBar');
+  var dropHint         = document.getElementById('dropHint');
+  var toast            = document.getElementById('toast');
+  var openButton       = document.getElementById('openButton');
+  var fullscreenButton = document.getElementById('fullscreenButton');
+  var fileInput        = document.getElementById('fileInput');
+
+  var SUPPORTED_EXT = ['.rom', '.mx1', '.mx2', '.zip',
+                       '.dsk', '.di1', '.di2', '.cas'];
+
+  var state = 'idle';        // idle | loading | running | error
+  var pendingMedia = null;   // { name, data:Uint8Array } queued before runtime init
+  var toastTimer = 0;
+
+  /* ---------------- status / messages ---------------- */
+
+  function setStatusBar(text) {
+    statusEl.textContent = text;
+    statusEl.title = text;
+  }
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add('visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('visible'); }, 3500);
+  }
+
+  function showErrorBar(message) {
+    errorBar.textContent = message + '　[クリックで閉じる]';
+    errorBar.classList.add('visible');
+  }
+
+  function hideErrorBar() { errorBar.classList.remove('visible'); }
+  errorBar.addEventListener('click', hideErrorBar);
+
+  function showOverlayError(message) {
+    overlay.classList.remove('hidden');
+    loadingPane.style.display = 'none';
+    startPane.style.display = 'block';
+    overlayError.textContent = message;
+    overlayError.style.display = 'block';
+  }
+
+  /* ---------------- integer scaling ----------------
+     SDL (inside WASM) owns canvas.width/height; we only set the CSS
+     size: largest integer multiple that fits the stage, so pixels
+     stay square and sharp with image-rendering: pixelated. If the
+     window is smaller than the native frame, scale down
+     fractionally so the whole picture remains visible. */
+
+  function fitCanvas() {
+    var cw = canvas.width || 544;
+    var ch = canvas.height || 480;
+    var availW = stage.clientWidth;
+    var availH = stage.clientHeight;
+    if (!availW || !availH) return;
+    var scale = Math.min(availW / cw, availH / ch);
+    if (scale >= 1) scale = Math.floor(scale);
+    canvas.style.width  = Math.max(1, Math.floor(cw * scale)) + 'px';
+    canvas.style.height = Math.max(1, Math.floor(ch * scale)) + 'px';
+  }
+
+  window.addEventListener('resize', fitCanvas);
+  // SDL may resize the backing store (e.g. 272x240 <-> 544x480) at any time.
+  new MutationObserver(fitCanvas).observe(canvas, {
+    attributes: true, attributeFilter: ['width', 'height']
+  });
+  fitCanvas();
+
+  /* ---------------- media insertion ----------------
+     Contract with the WASM side: bluemsx.js sits next to this page,
+     Module.FS is available, and the exported C function
+     webInsertMedia(const char* path) inserts the file at that path. */
+
+  function extOf(name) {
+    var i = name.lastIndexOf('.');
+    return i >= 0 ? name.slice(i).toLowerCase() : '';
+  }
+
+  function sanitizeFilename(name) {
+    var base = String(name || '').split(/[\\/]/).pop().trim();
+    base = base.replace(/[\u0000-\u001f\u007f]/g, '_');
+    if (!base || base === '.' || base === '..') base = 'media.rom';
+    return base;
+  }
+
+  function insertMedia(fileName, data) {
+    var path = '/media/' + fileName;
+    try {
+      window.Module.FS.mkdirTree('/media');
+      window.Module.FS.writeFile(path, data);
+      window.Module.ccall('webInsertMedia', 'void', ['string'], [path]);
+    } catch (e) {
+      console.error(e);
+      showErrorBar('メディアの挿入に失敗しました: ' + fileName + ' (' + e + ')');
+      return;
+    }
+    hideErrorBar();
+    setStatusBar('挿入中: ' + fileName);
+    showToast('メディアを挿入しました: ' + fileName);
+  }
+
+  // Queue the file if the runtime is not up yet; a drop / file pick is
+  // a user gesture, so it may also start the emulator (audio unlock).
+  function queueOrInsert(name, data) {
+    var fileName = sanitizeFilename(name);
+    if (state !== 'running') {
+      pendingMedia = { name: fileName, data: data };
+      setStatusBar('挿入待ち: ' + fileName);
+      if (state === 'idle' || state === 'error') startEmulator();
+      return;
+    }
+    insertMedia(fileName, data);
+  }
+
+  function handleFile(file) {
+    if (!file) return;
+    if (SUPPORTED_EXT.indexOf(extOf(file.name)) < 0) {
+      showErrorBar('対応していないファイル形式です: ' + file.name +
+                   '（.rom / .mx1 / .mx2 / .zip / .dsk / .di1 / .di2 / .cas のみ）');
+      return;
+    }
+    file.arrayBuffer().then(function (buf) {
+      queueOrInsert(file.name, new Uint8Array(buf));
+    }, function (err) {
+      console.error(err);
+      showErrorBar('ファイルの読み込みに失敗しました: ' + file.name);
+    });
+  }
+
+  /* ---------------- drag & drop / file picker ---------------- */
+
+  var dragDepth = 0;
+  window.addEventListener('dragenter', function (e) {
+    e.preventDefault();
+    dragDepth++;
+    dropHint.classList.add('visible');
+  });
+  window.addEventListener('dragover', function (e) {
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+  });
+  window.addEventListener('dragleave', function (e) {
+    if (!e.relatedTarget) dragDepth = 0;
+    else dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) dropHint.classList.remove('visible');
+  });
+  window.addEventListener('drop', function (e) {
+    e.preventDefault();
+    dragDepth = 0;
+    dropHint.classList.remove('visible');
+    var files = e.dataTransfer && e.dataTransfer.files;
+    if (!files || !files.length) return;
+    // Prefer the first supported file if several were dropped.
+    var file = null;
+    for (var i = 0; i < files.length; i++) {
+      if (SUPPORTED_EXT.indexOf(extOf(files[i].name)) >= 0) { file = files[i]; break; }
+    }
+    handleFile(file || files[0]);  // unsupported -> error message
+  });
+
+  openButton.addEventListener('click', function () { fileInput.click(); });
+  fileInput.addEventListener('change', function () {
+    handleFile(fileInput.files && fileInput.files[0]);
+    fileInput.value = '';  // allow re-picking the same file
+  });
+
+  /* ---------------- fullscreen ---------------- */
+
+  fullscreenButton.addEventListener('click', function () {
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+      return;
+    }
+    if (stage.requestFullscreen) {
+      var p = stage.requestFullscreen();
+      if (p && p.catch) {
+        p.catch(function () { showToast('フルスクリーンにできませんでした'); });
+      }
+    }
+  });
+  document.addEventListener('fullscreenchange', function () {
+    fitCanvas();
+    requestAnimationFrame(fitCanvas);
+    if (state === 'running') canvas.focus();
+  });
+
+  /* ---------------- keyboard ----------------
+     No key mapping here: SDL2 inside the WASM module listens for
+     keyboard events on the canvas. We only keep the browser from
+     scrolling / triggering shortcuts for keys the emulator uses,
+     and make sure clicking the picture focuses the canvas. */
+
+  canvas.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'ArrowUp' || k === 'ArrowDown' ||
+        k === 'ArrowLeft' || k === 'ArrowRight' ||
+        k === ' ' || k === 'Spacebar' || /^F\d{1,2}$/.test(k)) {
+      e.preventDefault();
+    }
+  });
+  stage.addEventListener('click', function () { canvas.focus(); });
+  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  /* ---------------- emulator start ----------------
+     bluemsx.js is loaded only after a user gesture (overlay click,
+     drop, or file pick) so the browser's autoplay policy allows
+     audio. Until then nothing of the emulator is fetched. */
+
+  function startEmulator() {
+    if (state === 'loading' || state === 'running') return;
+    if (typeof WebAssembly === 'undefined') {
+      showOverlayError('このブラウザは WebAssembly に対応していません。' +
+                       ' / WebAssembly is not supported in this browser.');
+      return;
+    }
+    state = 'loading';
+    overlayError.style.display = 'none';
+    startPane.style.display = 'none';
+    loadingPane.style.display = 'block';
+    loadingText.textContent = '読み込み中… / Loading…';
+
+    window.Module = {
+      canvas: canvas,
+      print: function () { console.log.apply(console, arguments); },
+      printErr: function () { console.error.apply(console, arguments); },
+      setStatus: function (text) {
+        loadingText.textContent = text ? text : '起動中… / Starting…';
+      },
+      onRuntimeInitialized: function () {
+        state = 'running';
+        overlay.classList.add('hidden');
+        fitCanvas();
+        requestAnimationFrame(fitCanvas);
+        canvas.focus();
+        if (pendingMedia) {
+          var m = pendingMedia;
+          pendingMedia = null;
+          insertMedia(m.name, m.data);
+        }
+      },
+      onAbort: function (what) {
+        state = 'error';
+        showOverlayError('エミュレータの起動に失敗しました。' +
+                         (what ? ' (' + what + ')' : '') +
+                         ' ページを再読み込みしてください。');
+      }
+    };
+
+    var script = document.createElement('script');
+    script.src = 'bluemsx.js';   // same directory; bluemsx.wasm resolved relative to it
+    script.async = true;
+    script.onerror = function () {
+      state = 'error';
+      script.remove();
+      showOverlayError('bluemsx.js の読み込みに失敗しました。' +
+                       '同じフォルダに bluemsx.js / bluemsx.wasm があるか確認してください。' +
+                       'クリックして再試行できます。');
+    };
+    document.body.appendChild(script);
+  }
+
+  overlay.addEventListener('click', function () {
+    if (state === 'idle' || state === 'error') startEmulator();
+  });
+
+  /* ---------------- ?rom=<url> ----------------
+     Fetch media from a URL and insert it once the runtime is up
+     (the fetch itself starts immediately, in parallel with the
+     click-to-start overlay). The media type is taken from the file
+     extension, so .dsk / .cas URLs work through ?rom= as well.
+
+     NOTE (CORS): the file must be same-origin or served with an
+     "Access-Control-Allow-Origin" header allowing this page's
+     origin, otherwise the fetch fails and an error is shown.
+     Relative paths hosted next to this page (e.g. ?rom=game.rom on
+     GitHub Pages) always work. */
+
+  (function loadRomParam() {
+    var romUrl = new URLSearchParams(location.search).get('rom');
+    if (!romUrl) return;
+
+    var name = 'download.rom';
+    try {
+      var base = new URL(romUrl, location.href).pathname.split('/').pop();
+      if (base) name = decodeURIComponent(base);
+    } catch (e) { /* keep the default name */ }
+    if (!extOf(name)) name += '.rom';
+    name = sanitizeFilename(name);
+
+    romParamHint.hidden = false;
+    romParamHint.textContent =
+      'URL指定メディア: ' + name + '（開始後に自動で挿入されます）';
+    setStatusBar('挿入待ち: ' + name);
+
+    fetch(romUrl).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.arrayBuffer();
+    }).then(function (buf) {
+      var data = new Uint8Array(buf);
+      if (state === 'running') insertMedia(name, data);
+      else {
+        pendingMedia = { name: name, data: data };
+        if (state === 'idle') startEmulator();
+      }
+    }).catch(function (err) {
+      console.error(err);
+      showErrorBar('URL指定ファイルの取得に失敗しました: ' + romUrl +
+                   '（' + err.message + '）。CORS設定を確認してください。');
+      romParamHint.textContent = 'URL指定メディアの取得に失敗しました: ' + name;
+      setStatusBar('メディア未挿入 / No media');
+    });
+  })();
+
+})();
+</script>
+</body>
+</html>

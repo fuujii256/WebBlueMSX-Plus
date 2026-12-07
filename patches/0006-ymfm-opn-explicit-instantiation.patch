@@ -1,0 +1,15 @@
+diff --git a/blueMSX/Src/SoundChips/ymfm/ymfm_opn.cpp b/blueMSX/Src/SoundChips/ymfm/ymfm_opn.cpp
+index 5f41863..3478fe2 100644
+--- a/blueMSX/Src/SoundChips/ymfm/ymfm_opn.cpp
++++ b/blueMSX/Src/SoundChips/ymfm/ymfm_opn.cpp
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-05 by fuujii256 for webBlueMSX+ (Emscripten web build); see patches/0006-ymfm-opn-explicit-instantiation.patch in https://github.com/fuujii256/WebBlueMSX-Plus */
+ // BSD 3-Clause License
+ //
+ // Copyright (c) 2021, Aaron Giles
+@@ -2487,4 +2488,5 @@ void ymf276::generate(output_data *output, uint32_t numsamples)
+ 	}
+ }
+ 
++template class opn_registers_base<true>; /* web: YM2608.cpp needs these members; clang does not emit unused implicit instantiations */
+ }

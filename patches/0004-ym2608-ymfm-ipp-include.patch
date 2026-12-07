@@ -1,0 +1,17 @@
+diff --git a/blueMSX/Src/SoundChips/YM2608.cpp b/blueMSX/Src/SoundChips/YM2608.cpp
+index e8bdd27..74e946f 100644
+--- a/blueMSX/Src/SoundChips/YM2608.cpp
++++ b/blueMSX/Src/SoundChips/YM2608.cpp
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-05 by fuujii256 for webBlueMSX+ (Emscripten web build); see patches/0004-ym2608-ymfm-ipp-include.patch in https://github.com/fuujii256/WebBlueMSX-Plus */
+ /*****************************************************************************
+ **
+ ** YM2608 (OPNA) sound chip on top of ymfm.
+@@ -27,6 +28,7 @@
+ */
+ #include "YM2608.h"
+ #include "ymfm/ymfm_opn.h"
++#include "ymfm/ymfm_fm.ipp" /* web: clang needs the template definitions visible to instantiate fm_engine_base<opn_registers_base<true>>::status() */
+ #include <math.h>
+ #include <string.h>
+ #include <stdio.h>

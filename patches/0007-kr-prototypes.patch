@@ -1,0 +1,76 @@
+diff --git a/blueMSX/Src/Input/CoinDevice.c b/blueMSX/Src/Input/CoinDevice.c
+index 5ed1389..47d8823 100755
+--- a/blueMSX/Src/Input/CoinDevice.c
++++ b/blueMSX/Src/Input/CoinDevice.c
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-05 by fuujii256 for webBlueMSX+ (Emscripten web build); see patches/0007-kr-prototypes.patch in https://github.com/fuujii256/WebBlueMSX-Plus */
+ /*****************************************************************************
+ ** $Source: /cygdrive/d/Private/_SVNROOT/bluemsx/blueMSX/Src/Input/CoinDevice.c,v $
+ **
+@@ -66,8 +67,9 @@ UInt8 coinDeviceRead(CoinDevice* coinDev)
+     return boardRewindInput(BOARD_REWIND_ID_COIN, coinPulse(coinDev));
+ }
+ 
+-CoinDevice* coinDeviceCreate()
++CoinDevice* coinDeviceCreate(void* psg)
+ {
++    (void)psg;
+     DeviceCallbacks callbacks = { destroy, NULL, NULL, NULL };
+     CoinDevice* coinDev = (CoinDevice*)calloc(1, sizeof(CoinDevice));
+     coinDev->time = 0;
+diff --git a/blueMSX/Src/Input/CoinDevice.h b/blueMSX/Src/Input/CoinDevice.h
+index 7e5a4c3..61800d5 100755
+--- a/blueMSX/Src/Input/CoinDevice.h
++++ b/blueMSX/Src/Input/CoinDevice.h
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-05 by fuujii256 for webBlueMSX+ (Emscripten web build); see patches/0007-kr-prototypes.patch in https://github.com/fuujii256/WebBlueMSX-Plus */
+ /*****************************************************************************
+ ** $Source: /cygdrive/d/Private/_SVNROOT/bluemsx/blueMSX/Src/Input/CoinDevice.h,v $
+ **
+@@ -32,7 +33,7 @@
+ 
+ typedef struct CoinDevice CoinDevice;
+ 
+-CoinDevice* coinDeviceCreate();
++CoinDevice* coinDeviceCreate(void* psg); /* web: was K&R (); caller passes the PSG */
+ UInt8 coinDeviceRead(CoinDevice* coinDev);
+ 
+ #endif 
+diff --git a/blueMSX/Src/Memory/romMapperTurboRTimer.c b/blueMSX/Src/Memory/romMapperTurboRTimer.c
+index 2f242db..8a76ca5 100755
+--- a/blueMSX/Src/Memory/romMapperTurboRTimer.c
++++ b/blueMSX/Src/Memory/romMapperTurboRTimer.c
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-05 by fuujii256 for webBlueMSX+ (Emscripten web build); see patches/0007-kr-prototypes.patch in https://github.com/fuujii256/WebBlueMSX-Plus */
+ /*****************************************************************************
+ ** $Source: /cygdrive/d/Private/_SVNROOT/bluemsx/blueMSX/Src/Memory/romMapperTurboRTimer.c,v $
+ **
+@@ -111,8 +112,9 @@ static void write(RomMapperTurboRTimer* rm, UInt16 ioPort, UInt8 value)
+     rm->refFrag = 0;
+ }
+ 
+-int romMapperTurboRTimerCreate() 
++int romMapperTurboRTimerCreate(int slot)
+ {
++    (void)slot;
+     DeviceCallbacks callbacks = { destroy, NULL, saveState, loadState };
+     RomMapperTurboRTimer* rm = malloc(sizeof(RomMapperTurboRTimer));
+ 
+diff --git a/blueMSX/Src/Memory/romMapperTurboRTimer.h b/blueMSX/Src/Memory/romMapperTurboRTimer.h
+index 191a7b5..07cffdc 100755
+--- a/blueMSX/Src/Memory/romMapperTurboRTimer.h
++++ b/blueMSX/Src/Memory/romMapperTurboRTimer.h
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-05 by fuujii256 for webBlueMSX+ (Emscripten web build); see patches/0007-kr-prototypes.patch in https://github.com/fuujii256/WebBlueMSX-Plus */
+ /*****************************************************************************
+ ** $Source: /cygdrive/d/Private/_SVNROOT/bluemsx/blueMSX/Src/Memory/romMapperTurboRTimer.h,v $
+ **
+@@ -30,7 +31,7 @@
+ 
+ #include "MsxTypes.h"
+ 
+-int romMapperTurboRTimerCreate();
++int romMapperTurboRTimerCreate(int slot); /* web: was K&R (); caller passes 0 */
+ void romMapperTurboRTimerSync();
+ 
+ #endif

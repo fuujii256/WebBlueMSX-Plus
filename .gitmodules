@@ -1,0 +1,3 @@
+[submodule "external/blueMSX-plus"]
+	path = external/blueMSX-plus
+	url = https://github.com/Hesoten/blueMSX-plus.git

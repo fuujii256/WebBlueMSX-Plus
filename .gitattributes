@@ -1,0 +1,6 @@
+# Windows batch files need CRLF; shell scripts and patches must stay LF on
+# every checkout and in the published source ZIP.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.sh text eol=lf
+*.patch text eol=lf

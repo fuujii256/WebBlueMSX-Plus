@@ -1,0 +1,90 @@
+diff --git a/blueMSX/Src/SoundChips/OpenMsxY8950Adpcm.h b/blueMSX/Src/SoundChips/OpenMsxY8950Adpcm.h
+index e154452..7950689 100755
+--- a/blueMSX/Src/SoundChips/OpenMsxY8950Adpcm.h
++++ b/blueMSX/Src/SoundChips/OpenMsxY8950Adpcm.h
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-05 by fuujii256 for webBlueMSX+ (Emscripten web build); see patches/0001-openmsx-byte-ambiguity.patch in https://github.com/fuujii256/WebBlueMSX-Plus */
+ // $Id: OpenMsxY8950Adpcm.h,v 1.2 2006-06-17 21:42:32 vincent_van_dam Exp $
+ 
+ #ifndef __Y8950ADPCM_HH__
+@@ -6,7 +7,7 @@
+ #include "MsxTypes.h"
+ #include <string>
+ 
+-using namespace std;
++using std::string; // web: was "using namespace std" (std::byte ambiguity)
+ 
+ 
+ typedef unsigned long  EmuTime;
+diff --git a/blueMSX/Src/SoundChips/OpenMsxYM2413.h b/blueMSX/Src/SoundChips/OpenMsxYM2413.h
+index 2392c6f..6bf9ccf 100755
+--- a/blueMSX/Src/SoundChips/OpenMsxYM2413.h
++++ b/blueMSX/Src/SoundChips/OpenMsxYM2413.h
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-05 by fuujii256 for webBlueMSX+ (Emscripten web build); see patches/0001-openmsx-byte-ambiguity.patch in https://github.com/fuujii256/WebBlueMSX-Plus */
+ // This file is taken from the openMSX project. 
+ // The file has been modified to be built in the blueMSX environment.
+ 
+@@ -6,7 +7,7 @@
+ 
+ #include <string>
+ 
+-using namespace std;
++using std::string; // web: was "using namespace std" (std::byte ambiguity)
+ 
+ 
+ typedef unsigned long  EmuTime;
+diff --git a/blueMSX/Src/SoundChips/OpenMsxYM2413_2.h b/blueMSX/Src/SoundChips/OpenMsxYM2413_2.h
+index 971c468..f548313 100755
+--- a/blueMSX/Src/SoundChips/OpenMsxYM2413_2.h
++++ b/blueMSX/Src/SoundChips/OpenMsxYM2413_2.h
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-05 by fuujii256 for webBlueMSX+ (Emscripten web build); see patches/0001-openmsx-byte-ambiguity.patch in https://github.com/fuujii256/WebBlueMSX-Plus */
+ // This file is taken from the openMSX project. 
+ // The file has been modified to be built in the blueMSX environment.
+ 
+@@ -6,7 +7,7 @@
+ 
+ #include <string>
+ 
+-using namespace std;
++using std::string; // web: was "using namespace std" (std::byte ambiguity)
+ 
+ 
+ typedef unsigned long  EmuTime;
+diff --git a/blueMSX/Src/SoundChips/OpenMsxYMF262.h b/blueMSX/Src/SoundChips/OpenMsxYMF262.h
+index b26ef8f..58a69b1 100755
+--- a/blueMSX/Src/SoundChips/OpenMsxYMF262.h
++++ b/blueMSX/Src/SoundChips/OpenMsxYMF262.h
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-05 by fuujii256 for webBlueMSX+ (Emscripten web build); see patches/0001-openmsx-byte-ambiguity.patch in https://github.com/fuujii256/WebBlueMSX-Plus */
+ // This file is taken from the openMSX project. 
+ // The file has been modified to be built in the blueMSX environment.
+ //
+@@ -12,7 +13,7 @@ extern "C" {
+ #include "Board.h"
+ }
+ 
+-using namespace std;
++using std::string; // web: was "using namespace std" (std::byte ambiguity)
+ 
+ 
+ typedef unsigned long  EmuTime;
+diff --git a/blueMSX/Src/SoundChips/OpenMsxYMF278.h b/blueMSX/Src/SoundChips/OpenMsxYMF278.h
+index 463e603..17d7bf3 100755
+--- a/blueMSX/Src/SoundChips/OpenMsxYMF278.h
++++ b/blueMSX/Src/SoundChips/OpenMsxYMF278.h
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-05 by fuujii256 for webBlueMSX+ (Emscripten web build); see patches/0001-openmsx-byte-ambiguity.patch in https://github.com/fuujii256/WebBlueMSX-Plus */
+ // This file is taken from the openMSX project. 
+ // The file has been modified to be built in the blueMSX environment.
+ //
+@@ -9,7 +10,7 @@
+ 
+ #include <string>
+ 
+-using namespace std;
++using std::string; // web: was "using namespace std" (std::byte ambiguity)
+ 
+ 
+ typedef unsigned long  EmuTime;

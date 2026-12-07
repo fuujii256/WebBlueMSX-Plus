@@ -1,0 +1,17 @@
+diff --git a/blueMSX/Src/Utils/VeryTinyXpath.cpp b/blueMSX/Src/Utils/VeryTinyXpath.cpp
+index c1d1c86..a38fef9 100755
+--- a/blueMSX/Src/Utils/VeryTinyXpath.cpp
++++ b/blueMSX/Src/Utils/VeryTinyXpath.cpp
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-05 by fuujii256 for webBlueMSX+ (Emscripten web build); see patches/0003-verytinyxpath-string-include.patch in https://github.com/fuujii256/WebBlueMSX-Plus */
+ /*****************************************************************************
+ ** $Source: /cygdrive/d/Private/_SVNROOT/bluemsx/blueMSX/Src/Utils/VeryTinyXpath.cpp,v $
+ **
+@@ -41,6 +42,7 @@
+ #include <vector.h>
+ #else
+ #include <vector>
++#include <string> /* web: std::string used below */
+ #endif
+ 
+ struct VtXpath {

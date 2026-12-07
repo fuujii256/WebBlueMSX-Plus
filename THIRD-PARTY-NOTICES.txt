@@ -1,0 +1,738 @@
+webBlueMSX+ Ver0.1β - Third-party notices / 第三者のソフトウェアとデータのライセンス表示
+
+webBlueMSX+ は blueMSX+ (Hesoten) を Emscripten でブラウザ向けにビルドした非公式の改変版です。
+プレイヤー全体 (index.html, bluemsx.js, bluemsx.wasm, bluemsx.data) は GNU General Public
+License version 2 またはそれ以降 (GPL-2.0-or-later) で配布します。条文は GPL-2.0.txt にあります。
+対応するソースコード一式は player-source.zip と https://github.com/fuujii256/WebBlueMSX-Plus で
+入手できます。
+
+webBlueMSX+ is an unofficial, modified web build of blueMSX+ (Hesoten). It is not
+affiliated with or endorsed by Hesoten or the blueMSX team. The player as a whole is
+distributed under GPL-2.0-or-later (see GPL-2.0.txt). The complete corresponding source
+code is in player-source.zip and at https://github.com/fuujii256/WebBlueMSX-Plus.
+
+Game ROMs loaded into the player are separate works with their own terms; the licenses
+below do not apply to them.
+
+The player contains the works listed below. Notices that their licenses require to be
+reproduced with binary distributions are quoted verbatim.
+
+
+==============================================================================
+1. blueMSX+ v3.2.0-alpha (commit 62368a3) and blueMSX
+==============================================================================
+
+https://github.com/Hesoten/blueMSX-plus
+
+Most source files of blueMSX+ and blueMSX are licensed under GPL-2.0-or-later
+(see GPL-2.0.txt). The per-file header of each source file is authoritative; see
+blueMSX/license.txt in the source. Files that the web build changes are listed in
+patches/ and carry a "Modified 2026-12-05 by fuujii256" notice.
+
+The blueMSX-developed files that are not under the GPL carry this notice:
+
+This software is provided 'as-is', without any express or implied
+warranty.  In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required.
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+3. This notice may not be removed or altered from any source distribution.
+
+The following files of the build are third-party or non-GPL code. Notices are
+reproduced in sections 1.1 to 1.6.
+
+  Src/IoDevice/SdCard.c, Src/IoDevice/CH376.c, Src/Memory/romMapperRookieDrive.c,
+  Src/SoundChips/AnalogFilter.c ............ BSD-3-Clause, Copyright (C) 2026 Hesoten
+  Src/SoundChips/ymfm/ ..................... BSD-3-Clause, Aaron Giles
+  Src/SoundChips/Emu2413/, Emu8950/ ........ MIT, Mitsutaka Okazaki
+  Src/VideoChips/Geo3DCore.cpp ............. MIT, Alex Moncks
+  Src/VideoChips/V9938.c ................... V9938 command engine, Alex Wulms
+  Src/SoundChips/NukedOPLL/ ................ GPL-2.0-or-later, Nuke.YKT
+  Src/SoundChips/BlipBuffer.cpp ............ GPL-2.0-or-later (based on openMSX and
+                                             Shay Green's Blip_Buffer, LGPL)
+  Src/Utils/blowfish.c ..................... LGPL-2.1-or-later, Paul Kocher
+  Src/Media/Sha1.cpp ....................... public domain SHA-1 by Dominik Reichl,
+                                             refactored by the openMSX team
+  openMSX- and fMSX-derived sound chip code . GPL (openMSX, fMSX-SDL; see license.txt)
+  Src/TinyXML/ ............................. zlib license, Lee Thomason / Yves Berquin
+  Src/Unzip/ (zlib, minizip) ............... zlib license, Jean-loup Gailly,
+                                             Mark Adler, Gilles Vollant
+                                             (the Info-ZIP encryption code is not
+                                             compiled: NOCRYPT / NOUNCRYPT)
+
+
+==============================================================================
+1.1 BSD-3-Clause files by Hesoten (SdCard.c, CH376.c, romMapperRookieDrive.c, AnalogFilter.c)
+==============================================================================
+
+Copyright (C) 2026 Hesoten
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+
+==============================================================================
+1.2 ymfm
+==============================================================================
+
+BSD 3-Clause License
+
+Copyright (c) 2021, Aaron Giles
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+==============================================================================
+1.3 emu2413
+==============================================================================
+
+The MIT License (MIT)
+
+Copyright (c) 2001-2019 Mitsutaka Okazaki
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+==============================================================================
+1.4 emu8950
+==============================================================================
+
+The MIT License (MIT)
+
+Copyright (c) 2014 Mitsutaka Okazaki
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+==============================================================================
+1.5 Geo3DCore (from the geo3d branch of github.com/alexmoncks/openMSX)
+==============================================================================
+
+Copyright (c) 2026 Alex Moncks
+SPDX-License-Identifier: MIT
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+==============================================================================
+1.6 V9938 command engine (Alex Wulms)
+==============================================================================
+
+This command engine may be used in any MSX emulator. It does not matter
+under which conditions that the emulator gets distributed. Be it open-
+source or closed-source. Be it commercially or free-of-charge.
+This command engine may not be used in any other kind of softwares.
+Using this command engine is at own risk. The author is not responsible
+nor liable for any damages that may occur intentionally or unintentionally
+from it's usage.
+
+
+==============================================================================
+2. C-BIOS 0.29+ (modified by Hesoten) - bundled in bluemsx.data
+==============================================================================
+
+C-BIOS 0.29+
+============
+
+This is a modified build of C-BIOS 0.29 by Hesoten, with support for
+MSX turbo R and disk boot via Nextor + a TC8566AF FDC driver.
+Additional changes are Copyright (c) 2026 Hesoten and are distributed
+under the same license as upstream C-BIOS (see below).
+
+Modified source: https://github.com/Hesoten/cbios
+
+--- upstream C-BIOS notice follows ---
+
+C-BIOS 0.29
+===========
+
+This software is a substitute BIOS which is can be used for running MSX
+emulators. It currently supports only execution of cartridge image ("ROMs").
+Before you use it, you should read and accept the license (see below).
+
+On the C-BIOS web site, you can download newer versions, download the source
+code, and report bugs.
+
+http://cbios.sourceforge.net/
+
+
+License
+-------
+
+Copyright (c) 2002-2005 BouKiCHi.  All rights reserved.
+Copyright (c) 2003 Reikan.  All rights reserved.
+Copyright (c) 2004-2006,2008-2010 Maarten ter Huurne.  All rights reserved.
+Copyright (c) 2004-2006,2008-2011 Albert Beevendorp.  All rights reserved.
+Copyright (c) 2004-2005 Patrick van Arkel.  All rights reserved.
+Copyright (c) 2004,2010-2011 Manuel Bilderbeek.  All rights reserved.
+Copyright (c) 2004-2006 Joost Yervante Damad.  All rights reserved.
+Copyright (c) 2004-2006 Jussi Pitkänen.  All rights reserved.
+Copyright (c) 2004-2007 Eric Boon.  All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+==============================================================================
+3. KANJI.rom - bundled in bluemsx.data
+==============================================================================
+
+KANJI.rom - "Kanji ROM image file for msx emulaters"
+=====================================================
+
+The bundled KANJI.rom is the freely redistributable Kanji ROM image
+created by A to C:
+
+  http://www.yo.rim.or.jp/~anaka/AtoC/labo/labo32.htm
+
+It provides the JIS level 1 + level 2 Kanji font (256 KB, I/O ports
+D8h-DBh) used by Japanese MSX software, without containing any data
+copied from a real machine's Kanji ROM.
+
+The image combines font data under the following terms:
+
+1. Full-width (zenkaku) glyphs are taken from the jiskan16 font
+   (jiskan16.bdf), which is in the public domain.
+
+2. Half-width (hankaku) glyphs are derived from Sony Corporation's
+   bitmap font distributed with the X Window System.  Redistribution
+   requires the following copyright and permission notice to be
+   preserved:
+
+     Copyright 1989 by Sony Corp.
+
+     Permission to use, copy, modify, and distribute this software and
+     its documentation for any purpose and without fee is hereby
+     granted, provided that the above copyright notices appear in all
+     copies and that both those copyright notices and this permission
+     notice appear in supporting documentation, and that the name of
+     Sony Corp. not be used in advertising or publicity pertaining to
+     distribution of the software without specific, written prior
+     permission.  Sony Corp. makes no representations about the
+     suitability of this software for any purpose.  It is provided
+     "as is" without express or implied warranty.
+
+     SONY DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE,
+     INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS,
+     IN NO EVENT SHALL SONY BE LIABLE FOR ANY SPECIAL, INDIRECT OR
+     CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+     LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT,
+     NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
+     CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+3. The MSX-specific glyphs that have no counterpart in the fonts above
+   (the non-Kanji rows unique to MSX machines, Shift-JIS 81ADh-859Eh
+   area) were hand-drawn by A to C and are licensed under the Apache
+   License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0),
+   as declared by the author on 2021-05-26.
+
+References:
+
+- https://gigamix.hatenablog.com/entry/devmsx/kanjirom-nonkanji-freefont
+- https://web-font-search.net/jiskan16/
+
+The Apache License, Version 2.0 is reproduced in Apache-2.0.txt.
+
+
+==============================================================================
+4. y8960_opll_voices.bin - bundled in bluemsx.data
+==============================================================================
+
+y8960_opll_voices.bin - preset voices of the Y8960 cartridge's OPLLEX
+=====================================================================
+
+y8960_opll_voices.bin holds the voices of the four preset banks the
+Y8960 cartridge's OPLLEX picks from (YM2413, YM2423, YMF281 and VRC7).
+Without the file, the OPLLEX plays emu2413's presets instead, the
+YM2413 ones standing in for the YM2423.
+
+The melodic voices (voices 1-15 of each bank) are from "Copyright free
+OPLL(x) ROM patches" by David Viens and Hubert Lamontagne:
+
+  https://github.com/plgDavid/misc/wiki/Copyright-free-OPLL(x)-ROM-patches
+
+  YM2413: April 2015 David Viens, tweaked May 19-21 2015 Hubert Lamontagne
+  YM2423: May 4-6 2016 Hubert Lamontagne
+  YMF281: May 14 2015 Hubert Lamontagne
+  VRC7:   May 15 2015 Hubert Lamontagne & David Viens
+
+The voices were guessed by ear and are not the contents of the chips'
+ROMs. They are licensed under Creative Commons Attribution-ShareAlike
+(CC BY-SA), as that page declares; the page gives no version. The
+license covers the voice data only. blueMSX+ itself is distributed
+under the GNU General Public License.
+
+The three rhythm entries of each bank are not on that page. They are
+the values in ymfm's YM2413 table, and equal NukedOPLL's rhythm
+entries.
+
+The file is built from scripts/y8960-opll-voices.txt in the blueMSX+
+source by scripts/make-y8960-opll-voices.py.
+
+Creative Commons Attribution-ShareAlike: https://creativecommons.org/licenses/by-sa/4.0/
+(the authors' page does not state a version; the voice data is redistributed unchanged.)
+
+
+==============================================================================
+5. msxromdb.xml (MSX software database) - bundled in bluemsx.data
+==============================================================================
+
+Distributed unchanged as part of blueMSX+.
+(c) 2004 Nicolas Beyaert (initial database)
+(c) 2005-2009 openMSX team
+(c) 2004-2012 Benoit Delvaux (blueMSX co-developer)
+
+
+==============================================================================
+6. Emscripten 7.0.3 runtime
+==============================================================================
+
+Emscripten is available under 2 licenses, the MIT license and the
+University of Illinois/NCSA Open Source License.
+
+Both are permissive open source licenses, with little if any
+practical difference between them.
+
+The reason for offering both is that (1) the MIT license is
+well-known, while (2) the University of Illinois/NCSA Open Source
+License allows Emscripten's code to be integrated upstream into
+LLVM, which uses that license, should the opportunity arise.
+
+The full text of both licenses follows.
+
+==============================================================================
+
+Copyright (c) 2010-2014 Emscripten authors, see AUTHORS file.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+==============================================================================
+
+Copyright (c) 2010-2014 Emscripten authors, see AUTHORS file.
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the
+"Software"), to deal with the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+    Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimers.
+
+    Redistributions in binary form must reproduce the above
+    copyright notice, this list of conditions and the following disclaimers
+    in the documentation and/or other materials provided with the
+    distribution.
+
+    Neither the names of Mozilla,
+    nor the names of its contributors may be used to endorse
+    or promote products derived from this Software without specific prior
+    written permission. 
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE CONTRIBUTORS OR COPYRIGHT HOLDERS BE LIABLE FOR
+ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS WITH THE SOFTWARE.
+
+==============================================================================
+
+This program uses portions of Node.js source code located in src/library_path.js,
+in accordance with the terms of the MIT license. Node's license follows:
+
+    """
+        Copyright Joyent, Inc. and other Node contributors. All rights reserved.
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the "Software"), to
+        deal in the Software without restriction, including without limitation the
+        rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
+        sell copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+
+        The above copyright notice and this permission notice shall be included in
+        all copies or substantial portions of the Software.
+
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+        FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+        IN THE SOFTWARE.
+    """
+
+The musl libc project is bundled in this repo, and it has the MIT license, see
+system/lib/libc/musl/COPYRIGHT
+
+The third_party/ subdirectory contains code with other licenses. None of it is
+used by default, but certain options use it (e.g., the optional closure compiler
+flag will run closure compiler from third_party/).
+
+
+==============================================================================
+7. musl libc (as shipped with Emscripten)
+==============================================================================
+
+musl as a whole is licensed under the following standard MIT license:
+
+----------------------------------------------------------------------
+Copyright © 2005-2020 Rich Felker, et al.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+----------------------------------------------------------------------
+
+Authors/contributors include:
+
+A. Wilcox
+Ada Worcester
+Alex Dowad
+Alex Suykov
+Alexander Monakov
+Andre McCurdy
+Andrew Kelley
+Anthony G. Basile
+Aric Belsito
+Arvid Picciani
+Bartosz Brachaczek
+Benjamin Peterson
+Bobby Bingham
+Boris Brezillon
+Brent Cook
+Chris Spiegel
+Clément Vasseur
+Daniel Micay
+Daniel Sabogal
+Daurnimator
+David Carlier
+David Edelsohn
+Denys Vlasenko
+Dmitry Ivanov
+Dmitry V. Levin
+Drew DeVault
+Emil Renner Berthing
+Fangrui Song
+Felix Fietkau
+Felix Janda
+Gianluca Anzolin
+Hauke Mehrtens
+He X
+Hiltjo Posthuma
+Isaac Dunham
+Jaydeep Patil
+Jens Gustedt
+Jeremy Huntwork
+Jo-Philipp Wich
+Joakim Sindholt
+John Spencer
+Julien Ramseier
+Justin Cormack
+Kaarle Ritvanen
+Khem Raj
+Kylie McClain
+Leah Neukirchen
+Luca Barbato
+Luka Perkov
+Lynn Ochs
+M Farkas-Dyck (Strake)
+Mahesh Bodapati
+Markus Wichmann
+Masanori Ogino
+Michael Clark
+Michael Forney
+Mikhail Kremnyov
+Natanael Copa
+Nicholas J. Kain
+orc
+Pascal Cuoq
+Patrick Oppenlander
+Petr Hosek
+Petr Skocik
+Pierre Carrier
+Reini Urban
+Rich Felker
+Richard Pennington
+Ryan Fairfax
+Samuel Holland
+Segev Finer
+Shiz
+sin
+Solar Designer
+Stefan Kristiansson
+Stefan O'Rear
+Szabolcs Nagy
+Timo Teräs
+Trutz Behn
+Will Dietz
+William Haddon
+William Pitcock
+
+Portions of this software are derived from third-party works licensed
+under terms compatible with the above MIT license:
+
+The TRE regular expression implementation (src/regex/reg* and
+src/regex/tre*) is Copyright © 2001-2008 Ville Laurikari and licensed
+under a 2-clause BSD license (license text in the source files). The
+included version has been heavily modified by Rich Felker in 2012, in
+the interests of size, simplicity, and namespace cleanliness.
+
+Much of the math library code (src/math/* and src/complex/*) is
+Copyright © 1993,2004 Sun Microsystems or
+Copyright © 2003-2011 David Schultz or
+Copyright © 2003-2009 Steven G. Kargl or
+Copyright © 2003-2009 Bruce D. Evans or
+Copyright © 2008 Stephen L. Moshier or
+Copyright © 2017-2018 Arm Limited
+and labelled as such in comments in the individual source files. All
+have been licensed under extremely permissive terms.
+
+The ARM memcpy code (src/string/arm/memcpy.S) is Copyright © 2008
+The Android Open Source Project and is licensed under a two-clause BSD
+license. It was taken from Bionic libc, used on Android.
+
+The AArch64 memcpy and memset code (src/string/aarch64/*) are
+Copyright © 1999-2019, Arm Limited.
+
+The implementation of DES for crypt (src/crypt/crypt_des.c) is
+Copyright © 1994 David Burren. It is licensed under a BSD license.
+
+The implementation of blowfish crypt (src/crypt/crypt_blowfish.c) was
+originally written by Solar Designer and placed into the public
+domain. The code also comes with a fallback permissive license for use
+in jurisdictions that may not recognize the public domain.
+
+The smoothsort implementation (src/stdlib/qsort.c) is Copyright © 2011
+Lynn Ochs and is licensed under an MIT-style license.
+
+The x86_64 port was written by Nicholas J. Kain and is licensed under
+the standard MIT terms.
+
+The mips and microblaze ports were originally written by Richard
+Pennington for use in the ellcc project. The original code was adapted
+by Rich Felker for build system and code conventions during upstream
+integration. It is licensed under the standard MIT terms.
+
+The mips64 port was contributed by Imagination Technologies and is
+licensed under the standard MIT terms.
+
+The powerpc port was also originally written by Richard Pennington,
+and later supplemented and integrated by John Spencer. It is licensed
+under the standard MIT terms.
+
+All other files which have no copyright comments are original works
+produced specifically for use as part of this library, written either
+by Rich Felker, the main author of the library, or by one or more
+contibutors listed above. Details on authorship of individual files
+can be found in the git version control history of the project. The
+omission of copyright and license comments in each file is in the
+interest of source tree size.
+
+In addition, permission is hereby granted for all public header files
+(include/* and arch/*/bits/*) and crt files intended to be linked into
+applications (crt/*, ldso/dlstart.c, and arch/*/crt_arch.h) to omit
+the copyright notice and permission notice otherwise required by the
+license, and to use these files without any requirement of
+attribution. These files include substantial contributions from:
+
+Bobby Bingham
+John Spencer
+Nicholas J. Kain
+Rich Felker
+Richard Pennington
+Stefan Kristiansson
+Szabolcs Nagy
+
+all of whom have explicitly granted such permission.
+
+This file previously contained text expressing a belief that most of
+the files covered by the above exception were sufficiently trivial not
+to be subject to copyright, resulting in confusion over whether it
+negated the permissions granted in the license. In the spirit of
+permissive licensing, and of not having licensing issues being an
+obstacle to adoption, that text has been removed.
+
+
+==============================================================================
+8. SDL 2.32.10 (Emscripten port)
+==============================================================================
+
+Copyright (C) 1997-2025 Sam Lantinga <slouken@libsdl.org>
+  
+This software is provided 'as-is', without any express or implied
+warranty.  In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+  
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required. 
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+3. This notice may not be removed or altered from any source distribution.
+
+
+==============================================================================
+9. LLVM libc++, libc++abi and compiler-rt (as shipped with Emscripten)
+==============================================================================
+
+Licensed under the Apache License v2.0 with LLVM Exceptions
+(SPDX: Apache-2.0 WITH LLVM-exception). The LLVM exception waives the attribution
+requirement for compiled forms; they are listed here for completeness.
+The Apache License, Version 2.0 is reproduced in Apache-2.0.txt.

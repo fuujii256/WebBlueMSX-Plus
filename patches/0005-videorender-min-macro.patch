@@ -1,0 +1,19 @@
+diff --git a/blueMSX/Src/VideoRender/VideoRender.c b/blueMSX/Src/VideoRender/VideoRender.c
+index f79890d..7501cb4 100755
+--- a/blueMSX/Src/VideoRender/VideoRender.c
++++ b/blueMSX/Src/VideoRender/VideoRender.c
+@@ -1,3 +1,4 @@
++/* Modified 2026-12-05 by fuujii256 for webBlueMSX+ (Emscripten web build); see patches/0005-videorender-min-macro.patch in https://github.com/fuujii256/WebBlueMSX-Plus */
+ /*****************************************************************************
+ ** $Source: /cygdrive/d/Private/_SVNROOT/bluemsx/blueMSX/Src/VideoRender/VideoRender.c,v $
+ **
+@@ -39,6 +40,9 @@
+ #include <stdlib.h>
+ #include <math.h>
+ #include <string.h>
++#ifndef min /* web: was the windows.h macro */
++#define min(a, b) (((a) < (b)) ? (a) : (b))
++#endif
+  
+ #ifdef WII
+ static UInt16 empty_line_buffer[FB_MAX_LINE_WIDTH];

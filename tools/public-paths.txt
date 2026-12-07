@@ -1,0 +1,22 @@
+# Paths published as source (tools/public_source.py). Everything else in the
+# development repository, such as MEMORY.md and work records, stays private.
+# One path per line; a directory includes everything tracked under it.
+.gitattributes
+.github/workflows/pages.yml
+.gitignore
+.gitmodules
+LICENSE
+Makefile
+PublishGame.cmd
+README.md
+StartWebBlueMSX.bat
+THIRD-PARTY-NOTICES.txt
+docs/implementation-plan.md
+docs/phase0-spike-report.md
+external/blueMSX-plus
+games/.gitkeep
+licenses
+patches
+src
+tools
+web

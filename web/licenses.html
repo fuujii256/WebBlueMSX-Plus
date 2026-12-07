@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later
+     Copyright (C) 2026 fuujii256 - webBlueMSX+ https://github.com/fuujii256/WebBlueMSX-Plus -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ライセンス | webBlueMSX+ Ver0.1β</title>
+<style>
+  :root { color-scheme: dark; }
+  body {
+    margin: 0 auto;
+    max-width: 52rem;
+    padding: 1.5rem 1rem 3rem;
+    background: #111;
+    color: #ddd;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP",
+                 "Yu Gothic UI", Meiryo, sans-serif;
+    line-height: 1.7;
+  }
+  h1 { font-size: 1.4rem; margin: 0 0 1rem; }
+  h1 small { font-size: .9rem; font-weight: 400; color: #aaa; margin-left: .4rem; }
+  h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; border-bottom: 1px solid #333; padding-bottom: .25rem; }
+  a { color: #9db8d2; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { border: 1px solid #333; padding: .35rem .5rem; text-align: left; vertical-align: top; }
+  th { background: #1a1a1a; }
+  .en { color: #999; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>webBlueMSX+ のライセンス<small>Ver0.1β</small></h1>
+
+<h2>このプレイヤーについて</h2>
+<p>webBlueMSX+ は、MSX エミュレータ <a href="https://github.com/Hesoten/blueMSX-plus">blueMSX+</a>（Hesoten 氏）をブラウザで動くように改変した非公式版です。Hesoten 氏・blueMSX 開発チームとは関係ありません。</p>
+<p>プレイヤー全体（index.html、bluemsx.js、bluemsx.wasm、bluemsx.data）は、GNU General Public License バージョン 2 またはそれ以降（GPL-2.0-or-later）で配布しています。</p>
+<ul>
+  <li>ライセンス条文：<a href="GPL-2.0.txt">GPL-2.0.txt</a></li>
+  <li>対応するソースコード一式：公開サイトに置いている <a href="../player-source.zip">player-source.zip</a>、または <a href="https://github.com/fuujii256/WebBlueMSX-Plus">github.com/fuujii256/WebBlueMSX-Plus</a></li>
+  <li>blueMSX+ に加えた変更：ソースの <code>patches/</code>（変更したファイルには変更者と日付を記載）と、ブラウザ向けに新しく書いた <code>src/platform/</code></li>
+</ul>
+<p>このプログラムは無保証です。詳しくは GPL の条文をご覧ください。</p>
+<p class="en" lang="en">webBlueMSX+ is an unofficial, modified web build of blueMSX+ by Hesoten, not affiliated with or endorsed by Hesoten or the blueMSX team. It is free software distributed under GPL-2.0-or-later, WITHOUT ANY WARRANTY. The complete corresponding source is in player-source.zip next to the player and at github.com/fuujii256/WebBlueMSX-Plus.</p>
+
+<h2>同梱しているソフトウェアとデータ</h2>
+<p>プレイヤーには次のソフトウェアとデータが含まれています。各ライセンスが求める著作権表示と条文は <a href="THIRD-PARTY-NOTICES.txt">THIRD-PARTY-NOTICES.txt</a> に原文のまま収録しています。</p>
+<table>
+  <tr><th>名称</th><th>ライセンス</th></tr>
+  <tr><td>blueMSX+ v3.2.0-alpha／blueMSX（エミュレータ本体）</td><td>GPL-2.0-or-later（一部のファイルは BSD-3-Clause、MIT、zlib など）</td></tr>
+  <tr><td>ymfm、emu2413、emu8950、Geo3DCore などの音源・映像コード</td><td>BSD-3-Clause／MIT</td></tr>
+  <tr><td>C-BIOS 0.29+（Hesoten 氏による改変版）</td><td>BSD 2 条項</td></tr>
+  <tr><td>KANJI.rom（A to C 氏）</td><td>パブリックドメイン、Sony の許諾表示、<a href="Apache-2.0.txt">Apache License 2.0</a></td></tr>
+  <tr><td>OPLL 音色データ（David Viens 氏、Hubert Lamontagne 氏）</td><td>CC BY-SA</td></tr>
+  <tr><td>MSX ソフトウェアデータベース（msxromdb.xml）</td><td>blueMSX+ 配布物の一部</td></tr>
+  <tr><td>Emscripten ランタイム、musl libc、SDL2、LLVM libc++</td><td>MIT／NCSA、MIT、zlib、Apache-2.0 WITH LLVM-exception</td></tr>
+</table>
+<p>実機の BIOS やゲーム ROM は同梱していません。</p>
+
+<h2>ゲームについて</h2>
+<p>このプレイヤーで遊ぶゲーム ROM は、プレイヤーとは別の著作物です。プレイヤーのライセンス（GPL など）はゲームには適用されません。ゲームの利用条件は、各ゲームの作者が定めたものに従ってください。作品ごとの公開ページでは、画面下部に利用条件を表示しています。</p>
+
+<h2>商標</h2>
+<p>MSX は MSX Licensing Corporation の商標です。その他の名称は、各権利者の商標または登録商標です。</p>
+
+<p><a href="../">プレイヤーに戻る</a></p>
+</body>
+</html>
