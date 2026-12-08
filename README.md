@@ -1,6 +1,6 @@
 # webBlueMSX+ Ver0.1.1β
 
-blueMSX+（Hesoten氏フォーク）をブラウザで動くWebアプリ化するプロジェクト。blueMSX+ を改変した非公式版で、Hesoten 氏・blueMSX 開発チームとは関係ありません。
+blueMSX+（Hesoten氏フォーク）をブラウザで動くWebアプリ化するプロジェクト。blueMSX+ を改変した非公式版です。
 
 ソースコードの公開先: https://github.com/fuujii256/WebBlueMSX-Plus （GPL-2.0-or-later。詳しくは「[ライセンス](#ライセンス)」）
 
