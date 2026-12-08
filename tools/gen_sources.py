@@ -43,7 +43,7 @@ def main():
 
     sources = []
     for entry in re.findall(r'<ClCompile Include="([^"]+)"', xml):
-        rel = os.path.normpath(os.path.join("Make/msvc2022", entry.replace("\\", "/")))
+        rel = os.path.normpath(os.path.join("Make/msvc2022", entry.replace("\\", "/"))).replace(os.sep, "/")
         if rel.startswith(EXCLUDE_PREFIXES) or rel in EXCLUDE_FILES:
             continue
         if not os.path.exists(os.path.join(blue, rel)):
@@ -54,7 +54,7 @@ def main():
             if len(match) != 1:
                 print(f"WARNING: cannot resolve {rel}", file=sys.stderr)
                 continue
-            rel = os.path.join(os.path.dirname(rel), match[0])
+            rel = os.path.dirname(rel) + "/" + match[0]
         sources.append(rel)
 
     os.makedirs(os.path.join(root, "build"), exist_ok=True)

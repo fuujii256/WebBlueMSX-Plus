@@ -78,7 +78,7 @@ if (!$Author) {
     $Author = [Microsoft.VisualBasic.Interaction]::InputBox('Copyright holder of the game (shown in its terms of use)','Publish MSX game',$slug.Split('/')[0])
     if (!$Author) { return }
 }
-$Author = $Author.Trim()
+$Author = ($Author -replace '[\p{Cc}\p{Cf}<>]', '').Trim()
 $base = "/repos/$slug"
 $headers = @{Authorization=('Bearer '+(Sign-In));Accept='application/vnd.github+json'}
 $repo = Find-Resource $base
