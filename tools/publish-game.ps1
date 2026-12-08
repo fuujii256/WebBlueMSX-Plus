@@ -81,6 +81,7 @@ if (!$Destination) {
     if (!$Destination) { return }
 }
 $slug = Parse-Destination $Destination
+Write-Host 'GitHub にサインインしています... / Signing in to GitHub...'
 $headers = @{Authorization=('Bearer '+(Sign-In));Accept='application/vnd.github+json'}
 $login = (Request '/user').login
 # A bare repository name belongs to the signed-in account.
@@ -91,10 +92,12 @@ if (!$Author) {
 }
 $Author = ($Author -replace '[\p{Cc}\p{Cf}<>]', '').Trim()
 $base = "/repos/$slug"
+Write-Host "公開先を確認しています: $slug / Checking destination repository..."
 $repo = Find-Resource $base
 if (!$repo) {
     $owner,$name = $slug.Split('/')
     if ($login -ne $owner) { throw 'New repositories must belong to the signed-in account.' }
+    Write-Host "新しい公開リポジトリを作成します: $slug / Creating a new public repository..."
     $repo = Request '/user/repos' Post @{name=$name;private=$false;auto_init=$true}
 }
 if ($repo.private -or !$repo.permissions.push) { throw 'The destination must be public and writable.' }
@@ -161,16 +164,18 @@ $readmeMd = @(
     ''
 ) -join "`n"
 $who = [Net.WebUtility]::HtmlEncode($Author)
-$termsHtml = "<span id=`"gameTerms`">このゲーム &copy; $year $who ／ プレイと実況は自由、ROM ファイルの再配布は禁止です。<span lang=`"en`">Play and streaming are free; redistributing the ROM is prohibited.</span> <a href=`"$termsUrl`" target=`"_blank`" rel=`"noopener`">利用条件</a></span>"
+$termsHtml = "<span id=`"gameTerms`">&copy; $year $who ／ プレイと実況は自由、ROM ファイルの再配布は禁止です。<span lang=`"en`">Play and streaming are free; redistributing the ROM is prohibited.</span> <a href=`"$termsUrl`" target=`"_blank`" rel=`"noopener`">利用条件</a></span>"
 
 $template = '/repos/fuujii256/webBlueMSX-games'
 $version = '28ebc91fb95e43ccefa744bcb1a7762518cc0bdf'
+Write-Host 'プレイヤーを準備しています... / Preparing the player...'
 $templateTree = (Request "$template/git/trees/${version}?recursive=1").tree
 $files = @{}
 foreach ($name in 'index.html','bluemsx.js','bluemsx.wasm','bluemsx.data','player-source.zip',
                   'licenses/index.html','licenses/GPL-2.0.txt','licenses/THIRD-PARTY-NOTICES.txt','licenses/Apache-2.0.txt') {
     $source = $templateTree | Where-Object path -eq $name
     if (!$source) { throw "Unsupported player template (missing $name)." }
+    Write-Host "  取得 / fetch: $name"
     $blob = Request "$template/git/blobs/$($source.sha)"
     $bytes = [Convert]::FromBase64String($blob.content)
     if ($name -eq 'index.html') {
@@ -178,7 +183,10 @@ foreach ($name in 'index.html','bluemsx.js','bluemsx.wasm','bluemsx.data','playe
         $needle = 'if (!romUrl) return;'
         $slot = '<span id="gameTerms" hidden></span>'
         if (!$html.Contains($needle) -or !$html.Contains($slot)) { throw 'Unsupported player template.' }
-        $html = $html.Replace($needle,"if (!romUrl) romUrl = 'game.rom';").Replace($slot, $termsHtml)
+        $html = $html.Replace($needle,"if (!romUrl) romUrl = 'game.rom';").Replace($slot, $termsHtml).
+            Replace('<span>webBlueMSX+ は blueMSX+ を改変した非公式版で、Hesoten 氏・blueMSX 開発チームとは関係ありません。GPL-2.0-or-later で配布しています。</span>', '<span>webBlueMSX+ は blueMSX+ を改変した非公式版です。</span>').
+            Replace('<span>ゲームパッドはボタンを押して接続。十字キー／左スティックで移動、A・B で操作。</span>', '').
+            Replace('<span>MSX は MSX Licensing Corporation の商標です。</span>', '')
         $bytes = [Text.Encoding]::UTF8.GetBytes($html)
     }
     $files[$name]=$bytes
@@ -197,7 +205,9 @@ if (!$readme -or $current.Contains($marker) -or $current.Trim() -match '^#[^\n]*
 }
 $files['.nojekyll']=[byte[]]@()
 $files['.webbluemsx-game']=[Text.Encoding]::UTF8.GetBytes('v1')
+Write-Host 'ファイルをアップロードしています... / Uploading files...'
 $entries = foreach ($name in $files.Keys) {
+    Write-Host "  $name"
     $blob = Request "$base/git/blobs" Post @{encoding='base64';content=[Convert]::ToBase64String($files[$name])}
     @{path=$name;mode='100644';type='blob';sha=$blob.sha}
 }
@@ -209,15 +219,19 @@ if ($newTree.sha -ne $parent.tree.sha) {
     $revision = $commit.sha
 }
 if (!$pages) { $pages = Request "$base/pages" Post @{source=@{branch=$branch;path='/'}} }
+Write-Host 'GitHub Pages のデプロイを待っています（数分かかることがあります）... / Waiting for GitHub Pages (this can take a few minutes)...'
+$waitStart=Get-Date
 $deadline=(Get-Date).AddMinutes(12)
 do {
     $build=Find-Resource "$base/pages/builds/latest"
     if ($build.commit -eq $revision -and $build.status -eq 'built') { break }
     if ($build.commit -eq $revision -and $build.status -eq 'errored') { throw "Deployment failed: $($build.error.message)" }
     if ((Get-Date) -gt $deadline) { throw "Deployment pending. See https://github.com/$slug/actions" }
+    Write-Host ("  ... 経過 {0} 秒 / {0}s elapsed" -f [int]((Get-Date)-$waitStart).TotalSeconds)
     Start-Sleep -Seconds 6
 } while ($true)
 $url=$pages.html_url
+Write-Host "公開が完了しました / Published: $url"
 Write-Output $url
 if (!$NoClipboard) {
     [Windows.Forms.Clipboard]::SetText($url)
