@@ -110,9 +110,9 @@ Windows では `StartWebBlueMSX.bat` をダブルクリックすると、ビル�
 - 実装計画: [docs/implementation-plan.md](docs/implementation-plan.md)
 - Phase 0スパイク報告: [docs/phase0-spike-report.md](docs/phase0-spike-report.md)
 
-##謝辞
+## 謝辞
 この「blueMSX」という素晴らしいエミュレータを開発された、Daniel Vik さん、また、オリジナルのblueMSXの開発チームの方々およびコントリビューターの皆様に深く感謝いたします。
-また、V9968の開発者HRA!さん、blueMSX+の開発者Hesotenさん の精力的な活動からも、いつも活力をいただいており、大変感謝いたしております。
+また、「V9968」の開発者HRA!さん、「blueMSX+」の開発者Hesotenさん の精力的な活動からも、いつも活力をいただいており、大変感謝いたしております。
 
 ## ライセンス
 
