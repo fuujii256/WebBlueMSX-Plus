@@ -26,9 +26,17 @@ EM_JS(int, webEnvFlag, (const char* name), {
     return 0;
 })
 
+static double emuClockMs = -1.0;
+
+void webSetEmuClock(double ms)
+{
+    if (ms > emuClockMs) emuClockMs = ms;
+}
+
 UInt32 archGetSystemUpTime(UInt32 frequency)
 {
-    return (UInt32)(webNowMs() * (double)frequency / 1000.0);
+    double ms = emuClockMs >= 0.0 ? emuClockMs : webNowMs();
+    return (UInt32)(ms * (double)frequency / 1000.0);
 }
 
 UInt32 archGetHiresTimer(void)

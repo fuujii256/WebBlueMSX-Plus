@@ -140,6 +140,23 @@ int main(int argc, char** argv)
     webProperties->emulation.syncMethod = P_EMU_SYNCAUTO;
     webProperties->video.frameSkip = 0;
 
+    /* CPU budget: the page has no rewind UI, so skip the reverse-play
+     * snapshots (a state save every 50 ms, about a seventh of the
+     * emulation time), and instantiate only the FM backends that are
+     * heard. The desktop defaults also run the other YM2413/Y8950
+     * cores in the background for instant switching; NukedOPLL alone
+     * cost more than the Z80/R800. */
+    webProperties->emulation.reverseEnable = 0;
+    webProperties->sound.chip.ym2413BackendActive          = PROP_YM2413_BACKEND_EMU2413;
+    webProperties->sound.chip.ym2413BackendOpenmsxEnabled  = 0;
+    webProperties->sound.chip.ym2413BackendOpenmsx2Enabled = 0;
+    webProperties->sound.chip.ym2413BackendEmu2413Enabled  = 1;
+    webProperties->sound.chip.ym2413BackendNukedEnabled    = 0;
+    webProperties->sound.chip.y8950BackendActive           = PROP_Y8950_BACKEND_EMU8950;
+    webProperties->sound.chip.y8950BackendFmoplEnabled     = 0;
+    webProperties->sound.chip.y8950BackendEmu8950Enabled   = 1;
+    webProperties->sound.chip.y8950BackendOpenmsxEnabled   = 0;
+
     /* Default configuration: V9968 cartridge (with geo3d, 4MB VRAM)
      * in cartridge slot 2, mirroring the desktop "Insert Special ->
      * VDP cartridge -> V9968 cartridge" menu action, which is just a

@@ -1,11 +1,18 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later
  * Copyright (C) 2026 fuujii256 - webBlueMSX+ https://github.com/fuujii256/WebBlueMSX-Plus */
 /* Video present: SDL2 window/renderer/streaming texture on the page
- * canvas. archUpdateEmuDisplay is called from the emulator sync timer
- * callback (driven by archEventWait); it flips the view frame and
- * renders it through the core's videoRender (color correction,
- * scanlines) into the texture. The JS shell integer-scales the canvas
- * with CSS.
+ * canvas. webPresentFrame flips the view frame and renders it through
+ * the core's videoRender (color correction, scanlines) into the
+ * texture. The JS shell integer-scales the canvas with CSS.
+ *
+ * Pacing: the core asks for a present from its sync timer
+ * (archUpdateEmuDisplay), on a millisecond clock that has nothing to do
+ * with the display's refresh. Presenting there drew two frames in some
+ * display frames (one never seen) and none in others: on a 60 Hz screen
+ * only about half the refreshes showed exactly one new frame. Instead
+ * the request is only noted, and webPresentIfNeeded, called just before
+ * the emulator yields to the browser until the next animation frame,
+ * presents once, and only when the VDP finished a frame since.
  *
  * Geometry follows the old bluemsxlite port: a 320x240 logical screen
  * at zoom 2 (640x480 texture), frame centered with black borders.
@@ -29,6 +36,7 @@
 #include "Properties.h"
 #include "romMapperV9968Cart.h"
 #include "VideoManager.h"
+#include "Emulator.h"
 #include "web_platform.h"
 
 #define LOGICAL_WIDTH  320
@@ -217,11 +225,40 @@ void webPresentFrame(void)
     SDL_RenderPresent(renderer);
 }
 
+static int presentRequested = 0;
+
 int archUpdateEmuDisplay(int synchronous)
 {
     (void)synchronous;
-    webPresentFrame();
+    presentRequested = 1;
     return 1;
+}
+
+void webPresentIfNeeded(void)
+{
+    static UInt32 lastFramesRun = 0;
+    static int debug = -1;
+    static long presents = 0, fresh = 0, repeated = 0, skipped = 0;
+    UInt32 framesRun = emulatorGetFramesRun();
+    UInt32 delta = framesRun - lastFramesRun;
+
+    if (debug < 0) debug = webEnvFlag("WEBMSX_DEBUG");
+    if (emulatorGetState() == EMU_RUNNING && delta <= 10) {
+        /* Counts per yield while running: 1 new VDP frame is smooth,
+         * 0 repeats the last picture, 2+ drops pictures. A larger jump
+         * is a machine restart (media inserted), not pacing. */
+        if (delta == 0) repeated++;
+        else { fresh++; skipped += delta - 1; }
+        if (debug && ++presents % 600 == 0) {
+            fprintf(stderr, "web: pacing yields=%ld new=%ld repeat=%ld dropped=%ld\n",
+                    presents, fresh, repeated, skipped);
+        }
+    }
+    if (delta == 0 && !(presentRequested && emulatorGetState() != EMU_RUNNING))
+        return;
+    lastFramesRun = framesRun;
+    presentRequested = 0;
+    webPresentFrame();
 }
 
 void archUpdateEmuDisplayConfig(void)

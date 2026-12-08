@@ -1,4 +1,4 @@
-webBlueMSX+ Ver0.1β - Third-party notices / 第三者のソフトウェアとデータのライセンス表示
+webBlueMSX+ Ver0.1.1β - Third-party notices / 第三者のソフトウェアとデータのライセンス表示
 
 webBlueMSX+ は blueMSX+ (Hesoten) を Emscripten でブラウザ向けにビルドした非公式の改変版です。
 プレイヤー全体 (index.html, bluemsx.js, bluemsx.wasm, bluemsx.data) は GNU General Public

@@ -8,6 +8,7 @@
 #include <emscripten.h>
 
 #include "ArchThread.h"
+#include "web_platform.h"
 
 void* archThreadCreate(void (*entryPoint)(), int priority)
 {
@@ -34,8 +35,10 @@ void archThreadDestroy(void* thread)
 
 void archThreadSleep(int milliseconds)
 {
-    if (milliseconds > 0)
+    if (milliseconds > 0) {
         emscripten_sleep((unsigned)milliseconds);
+        webSetEmuClock(webNowMs());
+    }
 }
 
 void archMemoryBarrier(void)

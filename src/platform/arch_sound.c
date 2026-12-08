@@ -21,7 +21,7 @@ typedef struct {
     int suspended;
     UInt32 readPtr;
     UInt32 writePtr;
-    UInt32 bytesPerSample; /* per channel-frame byte count factor */
+    UInt32 bytesPerSample; /* bytes per frame: channels * sizeof(Int16) */
     UInt32 bufferMask;
     UInt32 bufferSize;
     UInt8* buffer;
@@ -35,8 +35,12 @@ static void soundCallback(void* userdata, Uint8* stream, int length)
     (void)userdata;
     avail = (snd.writePtr - snd.readPtr) & snd.bufferMask;
     if ((UInt32)length > avail) {
-        memset(stream + avail, 0, length - avail);
-        length = (int)avail;
+        /* Underrun: the emulator fills the ring in bursts, once per
+         * display frame. Play silence and keep what is queued, so the
+         * next callback starts from a fuller ring instead of draining
+         * it to empty again on every callback. */
+        memset(stream, 0, length);
+        return;
     }
     if (snd.readPtr + (UInt32)length > snd.bufferSize) {
         UInt32 count1 = snd.bufferSize - snd.readPtr;
@@ -48,9 +52,16 @@ static void soundCallback(void* userdata, Uint8* stream, int length)
     snd.readPtr = (snd.readPtr + length) & snd.bufferMask;
 }
 
+/* count is the number of Int16 values in buffer, all channels
+ * interleaved (the mixer's fragment size counts both stereo samples),
+ * so the byte count is count * 2 whatever the channel count. Scaling
+ * it by the frame size, as this once did, wrote every fragment twice
+ * as long as it is: the second half was stale mixer memory, and the
+ * ring filled twice as fast as the device drained it. */
 static Int32 soundWrite(void* dummy, Int16* buffer, UInt32 count)
 {
     UInt32 bytes;
+    UInt32 used;
     (void)dummy;
     if (!snd.started) return 0;
 
@@ -58,13 +69,15 @@ static Int32 soundWrite(void* dummy, Int16* buffer, UInt32 count)
     {
         static UInt32 totalFrames = 0;
         static int debug = -1;
+        UInt32 frames = count / (snd.bytesPerSample / sizeof(Int16));
         if (debug < 0) debug = webEnvFlag("WEBMSX_DEBUG");
-        totalFrames += count;
-        if (debug && (totalFrames % 44100) < count)
+        totalFrames += frames;
+        if (debug && (totalFrames % 44100) < frames)
             fprintf(stderr, "web: audio frames produced %u\n", totalFrames);
     }
 
-    bytes = count * snd.bytesPerSample;
+    bytes = count * sizeof(Int16);
+    if (bytes >= snd.bufferSize) return 0;
     if (snd.writePtr + bytes > snd.bufferSize) {
         UInt32 count1 = snd.bufferSize - snd.writePtr;
         UInt32 count2 = bytes - count1;
@@ -73,7 +86,15 @@ static Int32 soundWrite(void* dummy, Int16* buffer, UInt32 count)
         snd.writePtr = count2;
     } else {
         memcpy(snd.buffer + snd.writePtr, buffer, bytes);
-        snd.writePtr += bytes;
+        snd.writePtr = (snd.writePtr + bytes) & snd.bufferMask;
+    }
+    /* Overrun (the device was not draining, e.g. audio not yet allowed
+     * to start): drop the oldest data, keeping half the ring queued,
+     * rather than letting the write pointer lap the read pointer. */
+    used = (snd.writePtr - snd.readPtr) & snd.bufferMask;
+    if (used < bytes) {
+        UInt32 keep = (snd.bufferSize / 2) & ~(snd.bytesPerSample - 1);
+        snd.readPtr = (snd.writePtr - keep) & snd.bufferMask;
     }
     return 0;
 }
@@ -120,8 +141,12 @@ void archSoundCreate(Mixer* mixer, UInt32 sampleRate, UInt32 bufferSize, Int16 c
     desired.samples = samples;
     desired.callback = soundCallback;
 
-    snd.device = SDL_OpenAudioDevice(NULL, 0, &desired, &obtained,
-                                     SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
+    /* No frequency change: SDL resamples to the AudioContext rate
+     * (usually 48 kHz). The mixer could be told the device rate, but
+     * most chips (AY8910's BASE_PHASE_STEP, for one) are built for a
+     * fixed 44.1 kHz and register no rate callback, so everything
+     * played about 9% (1.5 semitones) sharp. */
+    snd.device = SDL_OpenAudioDevice(NULL, 0, &desired, &obtained, 0);
     if (!snd.device) {
         fprintf(stderr, "web: SDL_OpenAudioDevice failed: %s\n", SDL_GetError());
         return;
@@ -137,8 +162,6 @@ void archSoundCreate(Mixer* mixer, UInt32 sampleRate, UInt32 bufferSize, Int16 c
     snd.suspended = 0;
 
     mixerSetStereo(mixer, channels == 2);
-    if ((UInt32)obtained.freq != sampleRate)
-        mixerSetSampleRate(mixer, obtained.freq);
     mixerSetWriteCallback(mixer, soundWrite, NULL,
                           obtained.size / snd.bytesPerSample);
 

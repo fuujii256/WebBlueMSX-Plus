@@ -37,11 +37,21 @@ int webHasPendingMedia(void);
 
 /* Present the current framebuffer to the canvas (archUpdateEmuDisplay). */
 void webPresentFrame(void);
+/* Present once if the VDP finished a frame since the last present;
+ * called right before yielding to the browser. */
+void webPresentIfNeeded(void);
 int webVideoInit(void);
 int webInputInit(void);
 
 /* Monotonic milliseconds (performance.now based). */
 double webNowMs(void);
+/* The emulation clock (archGetSystemUpTime) stands still while the
+ * emulator runs and moves only when it resumes from a yield: to the
+ * display frame's timestamp after an animation frame, else to now.
+ * Each display frame then gets one frame's worth of emulated time,
+ * however long emulating it took, so the VDP frame that is presented
+ * keeps a steady phase against the display. */
+void webSetEmuClock(double ms);
 
 /* Runtime flag check: process.env under Node, ?NAME=1 in the page URL
  * in the browser. (getenv() sees neither.) Used for WEBMSX_HEADLESS
