@@ -1,4 +1,4 @@
-﻿# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Copyright (C) 2026 fuujii256 - webBlueMSX+ https://github.com/fuujii256/WebBlueMSX-Plus
 param([string]$Rom, [string]$Destination, [string]$Author, [switch]$NoClipboard)
 $ErrorActionPreference = 'Stop'
@@ -236,4 +236,6 @@ Write-Output $url
 if (!$NoClipboard) {
     [Windows.Forms.Clipboard]::SetText($url)
     [void][Windows.Forms.MessageBox]::Show("Published. URL copied:`n$url",'webBlueMSX')
+    # 公開直後に動作確認およびURLの再参照ができるよう、既定のブラウザで公開ページを開く
+    Start-Process $url
 }
