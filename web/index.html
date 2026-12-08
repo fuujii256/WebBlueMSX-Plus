@@ -31,9 +31,6 @@
     background: #1a1a1a;
     border-bottom: 1px solid #2c2c2c;
   }
-  header .title { font-weight: 700; font-size: 1rem; white-space: nowrap; }
-  header .title small { font-weight: 400; color: #999; margin-left: .5rem; font-size: .75rem; }
-  header .title .version { font-weight: 400; color: #bbb; margin-left: .4rem; font-size: .8rem; }
   header .spacer, footer .spacer { flex: 1; }
   #status {
     color: #aaa;
@@ -82,10 +79,12 @@
   canvas#canvas {
     display: block;
     background: #000;
+    /* 画面いっぱいに非整数拡大する際も補間でぼやけずドットをくっきり保つ */
     image-rendering: crisp-edges;
     image-rendering: pixelated;
   }
-  canvas#canvas:focus { outline: 1px solid #333; outline-offset: 2px; }
+  /* プレイ中やフルスクリーン時に不要なフォーカス枠線が出ないようにする */
+  canvas#canvas:focus { outline: none; }
 
   #overlay {
     position: absolute;
@@ -192,7 +191,6 @@
   #gameTerms { flex-basis: 100%; color: #ccc; }
 
   @media (max-width: 640px) {
-    header .title small { display: none; }
     #status { max-width: 100%; flex-basis: 100%; order: 3; }
   }
 </style>
@@ -200,7 +198,6 @@
 <body>
 
 <header>
-  <div class="title">webBlueMSX+<span class="version">Ver0.1.1β</span><small>V9968対応MSXエミュレータ</small></div>
   <div class="spacer"></div>
   <div id="status">メディア未挿入 / No media</div>
   <button id="openButton" type="button">ファイルを開く<small lang="en">Open file</small></button>
@@ -324,12 +321,13 @@
     overlayError.style.display = 'block';
   }
 
-  /* ---------------- integer scaling ----------------
-     SDL (inside WASM) owns canvas.width/height; we only set the CSS
-     size: largest integer multiple that fits the stage, so pixels
-     stay square and sharp with image-rendering: pixelated. If the
-     window is smaller than the native frame, scale down
-     fractionally so the whole picture remains visible. */
+  /* ---------------- canvas scaling ----------------
+     SDL (WASM側) が canvas.width / height の描画バッファ解像度を管理し、
+     JS側は表示用の CSS サイズのみを制御する。
+     整数倍固定を撤廃してアスペクト比を保ったままステージいっぱいに広げつつ、
+     CSS の image-rendering: pixelated と物理ピクセル境界への丸め（dpr補正）を
+     組み合わせることで、HiDPI / OS拡大率環境でもサブピクセル滲みを抑えて
+     ドットをくっきり表示する。 */
 
   function fitCanvas() {
     var cw = canvas.width || 544;
@@ -338,12 +336,20 @@
     var availH = stage.clientHeight;
     if (!availW || !availH) return;
     var scale = Math.min(availW / cw, availH / ch);
-    if (scale >= 1) scale = Math.floor(scale);
-    canvas.style.width  = Math.max(1, Math.floor(cw * scale)) + 'px';
-    canvas.style.height = Math.max(1, Math.floor(ch * scale)) + 'px';
+    /* OSの拡大率（125%/150%等）や高DPI環境で端数ピクセルによる滲みを防ぐため、
+       物理ピクセル単位で整数に切り捨ててから CSS ピクセルへ戻す。 */
+    var dpr = window.devicePixelRatio || 1;
+    var cssW = Math.max(1, Math.floor(cw * scale * dpr)) / dpr;
+    var cssH = Math.max(1, Math.floor(ch * scale * dpr)) / dpr;
+    canvas.style.width  = cssW + 'px';
+    canvas.style.height = cssH + 'px';
   }
 
   window.addEventListener('resize', fitCanvas);
+  // フルスクリーン遷移やレイアウト変化時のサイズ変更を確実に追従する
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(fitCanvas).observe(stage);
+  }
   // SDL may resize the backing store (e.g. 272x240 <-> 544x480) at any time.
   new MutationObserver(fitCanvas).observe(canvas, {
     attributes: true, attributeFilter: ['width', 'height']

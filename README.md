@@ -43,6 +43,12 @@ ROM を付けずにプレイヤーを公開するには `-PlayerOnly` を指定�
 
 ## 現在の状態
 
+**UI・表示レイアウト改善**（2026-12-08）
+
+- フルスクリーン時やウィンドウ表示時にキャンバスが小さく表示される問題（整数倍スケーリングによる切り捨て）を解消。整数倍固定を撤廃し、アスペクト比を維持したまま表示領域いっぱいに拡大するよう `web/index.html` の `fitCanvas()` を改修した。
+- 非整数拡大時でもドットをくっきり見せるため、CSS の `image-rendering: pixelated`（`crisp-edges` フォールバック付き）を維持しつつ、`window.devicePixelRatio` を考慮して物理ピクセル境界に揃える計算を追加し、高 DPI／OS 拡大率環境でのサブピクセル滲みを抑制した。また `ResizeObserver` によるサイズ追従を追加した。
+- プレイ中・フルスクリーン時の視認性向上のため、キャンバスフォーカス時の枠線（`canvas#canvas:focus` の `outline`）を非表示化し、ヘッダーのタイトルテキスト（`webBlueMSX+ Ver0.1.1β V9968対応MSXエミュレータ`）を削除した。
+
 **Phase 2: V9968カートリッジを既定構成に**（2026-12-06）
 
 - デスクトップ版blueMSX+のV9968挿入はマシン定義XMLのデバイスではなく、カートリッジ種別 `ROM_V9968CART`（メニューの Insert Special → VDP cartridge → V9968 cartridge）として実装されている。Web版では起動前に `properties->media.carts[1]` へ同種別をプリセットする方式を採用した。再起動のたびに再挿入され、スロット1はユーザーのゲームROM用に空く。`?v9968=0` で無効化できる。
@@ -54,7 +60,7 @@ ROM を付けずにプレイヤーを公開するには `-PlayerOnly` を指定�
 
 - blueMSX+本体はgit submodule `external/blueMSX-plus` として取り込み、v3.2.0-alpha（コミット `62368a3`）に固定。コアへの最小修正は `patches/*.patch` に分離し、ビルド時に `tools/apply_patches.sh` が適用する（submodule自体は無改変のまま再現可能）。
 - Emscriptenプラットフォーム層を新規実装（`src/platform/`）。旧SDL 1.2層は使わない。
-  - 映像: SDL2ストリーミングテクスチャ→canvas（320×240論理画面を2倍、整数スケールはシェル側CSS）
+  - 映像: SDL2ストリーミングテクスチャ→canvas（320×240論理画面を2倍、アスペクト比維持の画面フィット拡大とドット鮮鋭化はシェル側CSS・JS）
   - 音声: ミキサの書き込みコールバック→リングバッファ→SDL2オーディオ（WebAudio）
   - 入力: SDL2キーボード（MSX配列マッピング）＋ゲームパッド。矢印キー／スペースはジョイスティック1にも二重マッピング
   - ファイル: MEMFSに既定マシン（MSXturboR - C-BIOS）・共有ROM・ROMデータベースをプリロード
