@@ -6,14 +6,21 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName Microsoft.VisualBasic
 function Parse-Destination([string]$value) {
     $value = $value.Trim().TrimEnd('/')
-    if ($value -match '^(?:https://)?github\.com/(?<owner>[\w-]+)/(?<repo>[\w.-]+)$' -or
-        $value -match '^(?:https://)?(?<owner>[\w-]+)\.github\.io/(?<repo>[\w.-]+)$') {
+    # Accept http/https, an optional www., and trailing path/query/fragment
+    # (e.g. a URL copied from the repo's Settings or Pages screen).
+    if ($value -match '^(?:https?://)?(?:www\.)?github\.com/(?<owner>[\w-]+)/(?<repo>[\w.-]+?)(?:\.git)?(?:[/?#].*)?$' -or
+        $value -match '^(?:https?://)?(?<owner>[\w-]+)\.github\.io/(?<repo>[\w.-]+?)(?:[/?#].*)?$') {
         $owner = $Matches.owner
         $name = $Matches.repo -replace '\.git$',''
-        if ($name -notmatch '^[\w-][\w.-]*$') { throw 'Invalid repository name.' }
+        if ($name -notmatch '^[A-Za-z0-9_-][A-Za-z0-9._-]*$') { throw "Invalid repository name: $name" }
         return "$owner/$name"
     }
-    throw 'Enter a GitHub repository URL or its github.io Pages URL.'
+    # A bare repository name (e.g. KYOUKA_MSX_Trial) is created under the
+    # signed-in account; the owner is filled in after sign-in. GitHub repo
+    # names are ASCII only, so non-ASCII (e.g. Japanese) is rejected here
+    # with a clear message instead of a confusing API error later.
+    if ($value -match '^[A-Za-z0-9_-][A-Za-z0-9._-]*$') { return $value }
+    throw "Enter a repository name, a GitHub repository URL, or a github.io Pages URL (got: '$value')."
 }
 function Request($path, $method='Get', $data=$null) {
     $argsMap = @{Uri="https://api.github.com$path"; Method=$method; Headers=$headers}
@@ -70,21 +77,24 @@ if (!$Rom) {
 $file = Get-Item -LiteralPath $Rom
 if ($file.PSIsContainer -or $file.Extension -notin '.rom','.mx1','.mx2' -or !$file.Length -or $file.Length -gt 100MB) { throw 'Invalid cartridge file (max 100 MiB).' }
 if (!$Destination) {
-    $Destination = [Microsoft.VisualBasic.Interaction]::InputBox('GitHub repository URL or GitHub Pages URL','Publish MSX game')
+    $Destination = [Microsoft.VisualBasic.Interaction]::InputBox('Repository name (e.g. KYOUKA_MSX_Trial), GitHub repository URL, or GitHub Pages URL','Publish MSX game')
     if (!$Destination) { return }
 }
 $slug = Parse-Destination $Destination
+$headers = @{Authorization=('Bearer '+(Sign-In));Accept='application/vnd.github+json'}
+$login = (Request '/user').login
+# A bare repository name belongs to the signed-in account.
+if ($slug -notmatch '/') { $slug = "$login/$slug" }
 if (!$Author) {
     $Author = [Microsoft.VisualBasic.Interaction]::InputBox('Copyright holder of the game (shown in its terms of use)','Publish MSX game',$slug.Split('/')[0])
     if (!$Author) { return }
 }
 $Author = ($Author -replace '[\p{Cc}\p{Cf}<>]', '').Trim()
 $base = "/repos/$slug"
-$headers = @{Authorization=('Bearer '+(Sign-In));Accept='application/vnd.github+json'}
 $repo = Find-Resource $base
 if (!$repo) {
     $owner,$name = $slug.Split('/')
-    if ((Request '/user').login -ne $owner) { throw 'New repositories must belong to the signed-in account.' }
+    if ($login -ne $owner) { throw 'New repositories must belong to the signed-in account.' }
     $repo = Request '/user/repos' Post @{name=$name;private=$false;auto_init=$true}
 }
 if ($repo.private -or !$repo.permissions.push) { throw 'The destination must be public and writable.' }
