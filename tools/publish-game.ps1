@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-or-later
+﻿# SPDX-License-Identifier: GPL-2.0-or-later
 # Copyright (C) 2026 fuujii256 - webBlueMSX+ https://github.com/fuujii256/WebBlueMSX-Plus
 param([string]$Rom, [string]$Destination, [string]$Author, [switch]$NoClipboard)
 $ErrorActionPreference = 'Stop'
