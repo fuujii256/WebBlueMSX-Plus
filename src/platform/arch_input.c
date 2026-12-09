@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <SDL.h>
+#include <emscripten.h>
 
 #include "ArchInput.h"
 #include "InputEvent.h"
@@ -22,6 +23,23 @@
 
 static SDL_GameController* pad = NULL;
 static int keyboardJoy[EC_JOY1_BUTTON2 - EC_JOY1_UP + 1];
+
+/* Read the browser-owned mask at the normal poll point. No JS -> WASM call
+ * while Asyncify is suspended, no exported setter, no synthetic keyboard. */
+EM_JS(int, webReadTouchMask, (void), {
+    return Module['webTouchMask'] | 0;
+});
+
+static void mergeTouchPad(void)
+{
+    const unsigned mask = (unsigned)webReadTouchMask();
+    eventMap[EC_JOY1_UP]      |= !!(mask & 1u);
+    eventMap[EC_JOY1_DOWN]    |= !!(mask & 2u);
+    eventMap[EC_JOY1_LEFT]    |= !!(mask & 4u);
+    eventMap[EC_JOY1_RIGHT]   |= !!(mask & 8u);
+    eventMap[EC_JOY1_BUTTON1] |= !!(mask & 16u);
+    eventMap[EC_JOY1_BUTTON2] |= !!(mask & 32u);
+}
 
 /* WEBMSX_HEADLESS=1 (Node boot check): no SDL event source. */
 static int headless(void)
@@ -174,6 +192,7 @@ static void pollPad(void)
     Sint16 x, y;
     const int dead = 8000;
     memcpy(eventMap + EC_JOY1_UP, keyboardJoy, sizeof(keyboardJoy));
+    mergeTouchPad();
     if (!pad) return;
     x = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTX);
     y = SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_LEFTY);
