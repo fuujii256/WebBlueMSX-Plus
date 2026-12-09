@@ -190,6 +190,72 @@
   /* Filled in by tools/publish-game.ps1 on a game's own site. */
   #gameTerms { flex-basis: 100%; color: #ccc; }
 
+  /* Keep the original canvas fit, but give touch controls their own space. */
+  #stage { grid-template: minmax(0, 1fr) / minmax(0, 1fr); grid-template-areas: "screen"; }
+  #screen {
+    grid-area: screen;
+    display: grid;
+    place-items: center;
+    width: 100%; height: 100%;
+    min-width: 0; min-height: 0;
+    overflow: hidden;
+  }
+  .touch-group { display: none; }
+  #stage.touch-enabled {
+    --touch-size: min(144px, 40vw, 30dvh);
+    grid-template: minmax(0, 1fr) auto / repeat(2, minmax(0, 1fr));
+    grid-template-areas: "screen screen" "dpad actions";
+  }
+  #stage.touch-enabled .touch-group {
+    display: grid;
+    width: var(--touch-size);
+    height: var(--touch-size);
+    margin: 6px 10px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #touchDpad {
+    grid-area: dpad;
+    grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+    gap: 2px;
+  }
+  #touchActions {
+    grid-area: actions;
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .touch-group button {
+    min-width: 0; min-height: 0;
+    padding: 0;
+    font-size: clamp(14px, 4vw, 24px);
+    font-weight: bold;
+    touch-action: none;
+  }
+  #touchDpad button[data-touch-mask="5"], #touchDpad button[data-touch-mask="9"],
+  #touchDpad button[data-touch-mask="6"], #touchDpad button[data-touch-mask="10"] {
+    font-size: .8rem;
+    background: #20242a;
+  }
+  #touchDpad .touch-center { background: #181818; border-radius: 6px; }
+  #touchActions button { border-radius: 50%; }
+  #touchA { grid-area: 1 / 2; background: #304d83; border-color: #597fc0; }
+  #touchB { grid-area: 2 / 1; background: #713748; border-color: #ae667b; }
+  #stage .touch-group button.is-pressed {
+    background: #4b855c;
+    border-color: #a5e0af;
+    color: #fff;
+  }
+  @media (orientation: landscape) {
+    #stage.touch-enabled {
+      --touch-size: min(144px, 23vw, 35dvh);
+      grid-template: minmax(0, 1fr) / auto minmax(0, 1fr) auto;
+      grid-template-areas: "dpad screen actions";
+    }
+  }
+
   @media (max-width: 640px) {
     #status { max-width: 100%; flex-basis: 100%; order: 3; }
   }
@@ -208,10 +274,27 @@
 <div id="errorBar" role="alert" title="クリックで閉じる"></div>
 
 <main id="stage">
-  <!-- Backing store size is owned by SDL inside the WASM module
-       (typically 272x240 up to 544x480); JS only sets the CSS size. -->
-  <canvas id="canvas" width="544" height="480" tabindex="0"
-          aria-label="MSX画面 / MSX display"></canvas>
+  <div id="screen">
+    <!-- Backing store size is owned by SDL inside the WASM module
+         (typically 272x240 up to 544x480); JS only sets the CSS size. -->
+    <canvas id="canvas" width="544" height="480" tabindex="0"
+            aria-label="MSX画面 / MSX display"></canvas>
+  </div>
+  <div id="touchDpad" class="touch-group" role="group" aria-label="仮想方向キー / D-pad">
+    <button type="button" tabindex="-1" data-touch-mask="5" aria-label="左上">↖</button>
+    <button type="button" tabindex="-1" data-touch-mask="1" aria-label="上">↑</button>
+    <button type="button" tabindex="-1" data-touch-mask="9" aria-label="右上">↗</button>
+    <button type="button" tabindex="-1" data-touch-mask="4" aria-label="左">←</button>
+    <div class="touch-center" aria-hidden="true"></div>
+    <button type="button" tabindex="-1" data-touch-mask="8" aria-label="右">→</button>
+    <button type="button" tabindex="-1" data-touch-mask="6" aria-label="左下">↙</button>
+    <button type="button" tabindex="-1" data-touch-mask="2" aria-label="下">↓</button>
+    <button type="button" tabindex="-1" data-touch-mask="10" aria-label="右下">↘</button>
+  </div>
+  <div id="touchActions" class="touch-group" role="group" aria-label="仮想ボタン / Action buttons">
+    <button id="touchA" type="button" tabindex="-1" data-touch-mask="16" aria-label="A / Trigger 1">A</button>
+    <button id="touchB" type="button" tabindex="-1" data-touch-mask="32" aria-label="B / Trigger 2">B</button>
+  </div>
 
   <div id="overlay">
     <div class="card">
@@ -269,6 +352,7 @@
   } catch (e) { /* URLSearchParams unavailable: default config */ }
 
   var stage            = document.getElementById('stage');
+  var screen           = document.getElementById('screen');
   var canvas           = document.getElementById('canvas');
   var overlay          = document.getElementById('overlay');
   var startPane        = document.getElementById('startPane');
@@ -314,6 +398,8 @@
   errorBar.addEventListener('click', hideErrorBar);
 
   function showOverlayError(message) {
+    releaseAllTouch();
+    syncTouchUI();
     overlay.classList.remove('hidden');
     loadingPane.style.display = 'none';
     startPane.style.display = 'block';
@@ -332,8 +418,8 @@
   function fitCanvas() {
     var cw = canvas.width || 544;
     var ch = canvas.height || 480;
-    var availW = stage.clientWidth;
-    var availH = stage.clientHeight;
+    var availW = screen.clientWidth;
+    var availH = screen.clientHeight;
     if (!availW || !availH) return;
     var scale = Math.min(availW / cw, availH / ch);
     /* OSの拡大率（125%/150%等）や高DPI環境で端数ピクセルによる滲みを防ぐため、
@@ -348,13 +434,146 @@
   window.addEventListener('resize', fitCanvas);
   // フルスクリーン遷移やレイアウト変化時のサイズ変更を確実に追従する
   if (typeof ResizeObserver !== 'undefined') {
-    new ResizeObserver(fitCanvas).observe(stage);
+    new ResizeObserver(fitCanvas).observe(screen);
   }
   // SDL may resize the backing store (e.g. 272x240 <-> 544x480) at any time.
   new MutationObserver(fitCanvas).observe(canvas, {
     attributes: true, attributeFilter: ['width', 'height']
   });
   fitCanvas();
+
+  /* ---------------- virtual joystick ----------------
+     Module.webTouchMask is read by EM_JS in arch_input.c on each SDL poll.
+     Bits: UP=1, DOWN=2, LEFT=4, RIGHT=8, A=16, B=32.
+     Each pointer owns its own mask, so one release cannot clear another. */
+  var touchDpad = document.getElementById('touchDpad');
+  var touchActions = document.getElementById('touchActions');
+  var touchButtons = stage.querySelectorAll('[data-touch-mask]');
+  var touchPointers = new Map();
+  var touchEnabled = false;
+  var touchOption = null;
+  try { touchOption = new URLSearchParams(location.search).get('touch'); }
+  catch (e) { /* default to primary coarse pointer */ }
+  var coarsePointer = window.matchMedia('(pointer: coarse)');
+  var landscape = window.matchMedia('(orientation: landscape)');
+  var wasLandscape = landscape.matches;
+
+  function publishTouch() {
+    var mask = 0;
+    touchPointers.forEach(function (p) { mask |= p.mask; });
+    if (window.Module) window.Module['webTouchMask'] = mask;
+    touchButtons.forEach(function (button) {
+      var bits = Number(button.dataset.touchMask);
+      button.classList.toggle('is-pressed', (mask & bits) === bits);
+    });
+  }
+
+  function releaseTouch(id) {
+    var p = touchPointers.get(id);
+    if (!p) return;
+    touchPointers.delete(id);
+    publishTouch();
+    if (p.group.hasPointerCapture(id)) p.group.releasePointerCapture(id);
+  }
+
+  function releaseAllTouch() {
+    var oldPointers = Array.from(touchPointers.entries());
+    touchPointers.clear();
+    publishTouch();
+    oldPointers.forEach(function (entry) {
+      var id = entry[0], group = entry[1].group;
+      if (group.hasPointerCapture(id)) group.releasePointerCapture(id);
+    });
+  }
+
+  function touchMaskAt(group, x, y) {
+    if (group === touchDpad) {
+      // 3x3 hit grid; the middle cell is neutral, the corners are diagonals.
+      var r = group.getBoundingClientRect();
+      if (x < r.left || x >= r.right || y < r.top || y >= r.bottom ||
+          !r.width || !r.height) return 0;
+      var nx = (x - r.left) / r.width, ny = (y - r.top) / r.height;
+      return (nx < 1/3 ? 4 : nx >= 2/3 ? 8 : 0) |
+             (ny < 1/3 ? 1 : ny >= 2/3 ? 2 : 0);
+    }
+    // Captured pointers keep their owner even when crossing the other group.
+    var buttons = group.querySelectorAll('[data-touch-mask]');
+    for (var i = 0; i < buttons.length; i++) {
+      var b = buttons[i].getBoundingClientRect();
+      if (x >= b.left && x < b.right && y >= b.top && y < b.bottom)
+        return Number(buttons[i].dataset.touchMask);
+    }
+    return 0;
+  }
+
+  function onTouchDown(e) {
+    if (!touchEnabled || e.button !== 0 || touchPointers.has(e.pointerId)) return;
+    e.preventDefault();
+    var group = e.currentTarget;
+    if (document.activeElement !== canvas) canvas.focus({ preventScroll: true });
+    touchPointers.set(e.pointerId, {
+      group: group, mask: touchMaskAt(group, e.clientX, e.clientY)
+    });
+    try { group.setPointerCapture(e.pointerId); }
+    catch (err) { /* document-level move/up/cancel still handles the pointer */ }
+    publishTouch();
+  }
+
+  [touchDpad, touchActions].forEach(function (group) {
+    group.addEventListener('pointerdown', onTouchDown, { passive: false });
+    group.addEventListener('lostpointercapture', function (e) {
+      var p = touchPointers.get(e.pointerId);
+      if (p && p.group === group && !group.hasPointerCapture(e.pointerId))
+        releaseTouch(e.pointerId);
+    });
+    // Do not let a compatibility click move focus or activate stage handlers.
+    group.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); });
+    group.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    group.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  });
+  document.addEventListener('pointermove', function (e) {
+    var p = touchPointers.get(e.pointerId);
+    if (!p) return;
+    if (e.pointerType === 'mouse' && !(e.buttons & 1)) {
+      releaseTouch(e.pointerId);
+      return;
+    }
+    e.preventDefault();
+    var mask = touchMaskAt(p.group, e.clientX, e.clientY);
+    if (mask !== p.mask) { p.mask = mask; publishTouch(); }
+  }, { capture: true, passive: false });
+  ['pointerup', 'pointercancel'].forEach(function (type) {
+    document.addEventListener(type, function (e) { releaseTouch(e.pointerId); }, true);
+  });
+
+  function syncTouchUI() {
+    var enabled = state === 'running' && !!window.PointerEvent &&
+      (touchOption === '1' || (touchOption !== '0' && coarsePointer.matches));
+    if (enabled !== touchEnabled) releaseAllTouch();
+    touchEnabled = enabled;
+    stage.classList.toggle('touch-enabled', enabled);
+    fitCanvas();
+  }
+
+  function onTouchLayoutChange() {
+    if (wasLandscape !== landscape.matches) {
+      wasLandscape = landscape.matches;
+      releaseAllTouch();
+    }
+    syncTouchUI();
+  }
+  [coarsePointer, landscape].forEach(function (mq) {
+    if (mq.addEventListener) mq.addEventListener('change', onTouchLayoutChange);
+    else if (mq.addListener) mq.addListener(onTouchLayoutChange);
+  });
+  window.addEventListener('resize', onTouchLayoutChange);
+  window.addEventListener('orientationchange', releaseAllTouch);
+  window.addEventListener('blur', releaseAllTouch);
+  window.addEventListener('pagehide', releaseAllTouch);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) releaseAllTouch();
+  });
+  syncTouchUI();
 
   /* ---------------- media insertion ----------------
      Contract with the WASM side: bluemsx.js sits next to this page,
@@ -374,6 +593,7 @@
   }
 
   function insertMedia(fileName, data) {
+    releaseAllTouch();
     var path = '/media/' + fileName;
     try {
       window.Module.FS.mkdirTree('/media');
@@ -448,7 +668,10 @@
     handleFile(file || files[0]);  // unsupported -> error message
   });
 
-  openButton.addEventListener('click', function () { fileInput.click(); });
+  openButton.addEventListener('click', function () {
+    releaseAllTouch();
+    fileInput.click();
+  });
   fileInput.addEventListener('change', function () {
     handleFile(fileInput.files && fileInput.files[0]);
     fileInput.value = '';  // allow re-picking the same file
@@ -469,6 +692,7 @@
     }
   });
   document.addEventListener('fullscreenchange', function () {
+    releaseAllTouch();
     fitCanvas();
     requestAnimationFrame(fitCanvas);
     if (state === 'running') canvas.focus();
@@ -511,6 +735,7 @@
 
     window.Module = {
       canvas: canvas,
+      webTouchMask: 0,
       print: function () { console.log.apply(console, arguments); },
       printErr: function () { console.error.apply(console, arguments); },
       setStatus: function (text) {
@@ -519,6 +744,7 @@
       onRuntimeInitialized: function () {
         state = 'running';
         overlay.classList.add('hidden');
+        syncTouchUI();
         fitCanvas();
         requestAnimationFrame(fitCanvas);
         canvas.focus();
